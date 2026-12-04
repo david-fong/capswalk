@@ -2,7 +2,7 @@
   "private": true,
   "name": "bundler-dependencies",
   "files": [],
-  "type": "commonjs",
+  "type": "module",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

@@ -1,20 +1,18 @@
-"use strict";
-const path = require("path");
-const webpack = require("webpack");
-const nodeExternals = require("webpack-node-externals");
+/** @import * as webpack from "webpack" */
+import nodeExternals from "webpack-node-externals";
 
-const {
+import {
 	MODE,
 	PROJECT_ROOT,
 	__BaseConfig,
 	GAME_SERVERS,
-} = require("./webpack.base.config");
+} from "./webpack.base.config.js";
 
-const HtmlPlugin = require("html-webpack-plugin");
-const CspHtmlPlugin = require("csp-html-webpack-plugin");
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
-const CompressionPlugin = require("compression-webpack-plugin");
+import HtmlPlugin from "html-webpack-plugin";
+import CspHtmlPlugin from "csp-html-webpack-plugin";
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
+import CompressionPlugin from "compression-webpack-plugin";
 /** @typedef {Exclude<NonNullable<webpack.Configuration["optimization"]>["splitChunks"], undefined | false>["cacheGroups"]} SplitChunksOpts */
 
 /** @type {() => webpack.RuleSetRule[]} */
@@ -37,7 +35,7 @@ const WEB_MODULE_RULES = () => Object.freeze([{
 }]);
 /**
  */
-exports.CLIENT_CONFIG = __BaseConfig("client");
+export const CLIENT_CONFIG = __BaseConfig("client");
 {
 	/** @type {webpack.Configuration} */
 	const _assign = {
@@ -55,13 +53,13 @@ exports.CLIENT_CONFIG = __BaseConfig("client");
 			importType: "root",
 		})],
 	};
-	const config = Object.assign(exports.CLIENT_CONFIG, _assign);
+	const config = Object.assign(CLIENT_CONFIG, _assign);
 	config.resolve.modules.push(PROJECT_ROOT()); // for requiring assets.
 	config.module.rules.push(...WEB_MODULE_RULES());
 	Object.assign(config.resolve.alias, {});
 
 	config.optimization.minimizer = ["...", new CssMinimizerPlugin({
-		minimizerOptions: { preset: ["default", { discardComments: {}, }] }
+		minimizerOptions: { preset: ["default", { discardComments: {} }] }
 	})];
 	{
 		/** @type {SplitChunksOpts} */
@@ -82,9 +80,9 @@ exports.CLIENT_CONFIG = __BaseConfig("client");
 		templateParameters: (compilation, assets, assetTags, options) => {
 			return {
 				compilation, webpackConfig: compilation.options,
-				htmlWebpackPlugin: { tags: assetTags, files: assets, options, },
+				htmlWebpackPlugin: { tags: assetTags, files: assets, options },
 				// Custom HTML templates for index.ejs:
-				wellKnownGameServers: require(PROJECT_ROOT("servers.json")),
+				wellKnownGameServers: GAME_SERVERS,
 			};
 		},
 	};

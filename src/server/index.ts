@@ -1,13 +1,13 @@
 import "my-type-utils/ModNodePlatform";
 
 // =========================================
-import os from "os";
-import path from "path";
-import http from "http";
+import os from "node:os";
+import path from "node:path";
+import http from "node:http";
 import Koa from "koa";
 import koaStatic from "koa-static";
 import WebSocket from "ws";
-import type net from "net";
+import type net from "node:net";
 import { JoinerEv } from ":defs/OnlineDefs";
 import { SET_SOCKET_ID, SOCKET_ID } from "./SocketId";
 

@@ -1,24 +1,23 @@
-"use strict";
-const path = require("path");
-const webpack = require("webpack");
-const nodeExternals = require("webpack-node-externals");
-const { NODE_MAJOR } = require("./node-version");
+import path from "node:path";
+import JSON5 from "json5";
+import webpack from "webpack";
+import nodeExternals from "webpack-node-externals";
+import { NODE_MAJOR } from "./node-version.js";
+import gameServers from "../../servers.json" with { type: "json" };
 /** @typedef {<T, K extends keyof T>() => T & Pick<Required<T>, K>} Require */
 /** @typedef {webpack.Configuration & Pick<Required<webpack.Configuration>, "entry" | "plugins" | "resolve" | "output">} BaseConfig */
 
-const MODE = (() => {
+export const MODE = (() => {
 	const val = (process.env.NODE_ENV) || "development";
 	return Object.freeze({ val, dev: (val === "development"), prod: (val === "production") });
 })();
-exports.MODE = MODE;
 
-const PROJECT_ROOT = (() => { const R = path.resolve(__dirname, "../.."); return (...relative) => path.resolve(R, ...relative); })();
-exports.PROJECT_ROOT = PROJECT_ROOT;
+export const PROJECT_ROOT = (() => { const R = path.resolve(import.meta.dirname, "../.."); return (...relative) => path.resolve(R, ...relative); })();
 
-exports.GAME_SERVERS = require("../../servers.json");
+export const GAME_SERVERS = gameServers;
 
 /** @type {() => readonly Readonly<webpack.WebpackPluginInstance>[]} */
-const BASE_PLUGINS = () => Object.freeze([
+export const BASE_PLUGINS = () => Object.freeze([
 	new webpack.DefinePlugin({
 		// See [](src/node_modules/my-type-utils.dts).
 		"DEF.PRODUCTION": JSON.stringify(MODE.prod),
@@ -37,13 +36,12 @@ const BASE_PLUGINS = () => Object.freeze([
 		});
 	}); }}
 ]);
-exports.BASE_PLUGINS = BASE_PLUGINS;
 
 /**
  * https://webpack.js.org/loaders/
  * @type {() => Array<webpack.RuleSetRule>}
  */
-exports.MODULE_RULES = () => [{
+export const MODULE_RULES = () => [{
 	test: /\.ts$/,
 	exclude: [PROJECT_ROOT("node_modules/"), /\.d\.ts$/],
 	use: {
@@ -59,7 +57,7 @@ exports.MODULE_RULES = () => [{
 },{
 	test: /\.json5$/,
 	type: "json",
-	parser: { parse: require("json5").parse },
+	parser: { parse: JSON5.parse },
 }];
 
 /**
@@ -69,7 +67,7 @@ exports.MODULE_RULES = () => [{
  * @returns A standalone ("deep-copy") basic configuration.
  * @type {() => BaseConfig}
  */
-exports.__BaseConfig = (distSubFolder) => ({
+export const __BaseConfig = (distSubFolder) => ({
 	// Bundler Options:
 	mode: MODE.val,
 	context: PROJECT_ROOT(),
@@ -95,7 +93,7 @@ exports.__BaseConfig = (distSubFolder) => ({
 		],
 		alias: {/* Left to each branch config */},
 	},
-	module: { rules: exports.MODULE_RULES(), noParse: /jquery|lodash/ },
+	module: { rules: MODULE_RULES(), noParse: /jquery|lodash/ },
 	// https://webpack.js.org/plugins/source-map-dev-tool-plugin/
 	devtool: (MODE.prod)
 		? "nosources-source-map"
@@ -118,7 +116,7 @@ exports.__BaseConfig = (distSubFolder) => ({
 /**
  * @type {(config: BaseConfig) => void}
  */
-exports.__applyCommonNodeConfigSettings = (config) => {
+export const __applyCommonNodeConfigSettings = (config) => {
 	config.externals = [nodeExternals()];
 	config.target = `node${NODE_MAJOR}`;
 	// Node.js runs newer syntax than the browsers the client targets.

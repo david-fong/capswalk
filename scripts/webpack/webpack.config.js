@@ -1,6 +1,5 @@
-"use strict";
-const BASE = require("./webpack.base.config");
-const CLIENT = require("./webpack.client.config");
+import * as BASE from "./webpack.base.config.js";
+import * as CLIENT from "./webpack.client.config.js";
 
 /** */
 const SERVER_CONFIG = BASE.__BaseConfig("server");
@@ -13,7 +12,7 @@ const SERVER_CONFIG = BASE.__BaseConfig("server");
 		// Include test code for dev builds;
 		config.resolve.modules.push(BASE.PROJECT_ROOT("src"));
 		BASE.__applyCommonNodeConfigSettings(config);
-		["lang",].forEach((name) => {
+		["lang"].forEach((name) => {
 			config.entry["test/"+name] = {
 				import: `./src/test/${name}/index.ts`,
 			};
@@ -21,7 +20,7 @@ const SERVER_CONFIG = BASE.__BaseConfig("server");
 	}
 }
 
-module.exports = Object.freeze({
+export default Object.freeze({
 	client: CLIENT.CLIENT_CONFIG,
 	server: SERVER_CONFIG,
 });

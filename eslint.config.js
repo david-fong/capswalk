@@ -53,29 +53,12 @@ const RESTRICTED_BROWSER_GLOBALS = [
 
 export default defineConfig(
 	{
-		// The lint script only passes src/, so the first three are for editors.
-		ignores: ["dist/", "assets/", "scripts/", "src/**/.*"],
+		ignores: ["dist/", "assets/"],
 	},
 	js.configs.recommended,
 	tseslint.configs.recommended,
 	{
-		files: ["src/**/*.ts"],
-		languageOptions: {
-			parserOptions: {
-				tsconfigRootDir: import.meta.dirname,
-				// Reference root configs only, or ESLint gets confused and loops forever.
-				project: [
-					"./src/base/defs/tsconfig.json",
-					"./src/base/lang/tsconfig.json",
-					"./src/base/lang/impl/tsconfig.json",
-					"./src/base/floor/tsconfig.json",
-					"./src/base/game/tsconfig.json",
-					"./src/client/tsconfig.json",
-					"./src/server/tsconfig.json",
-					"./src/test/lang/tsconfig.json",
-				],
-			},
-		},
+		// Everything: JavaScript checks and formatting.
 		plugins: { "@stylistic": stylistic },
 		rules: {
 			"no-eval": "error",
@@ -102,7 +85,27 @@ export default defineConfig(
 				asyncArrow: "always",
 			}],
 			"@stylistic/comma-dangle": ["error", "only-multiline"],
-
+		},
+	},
+	{
+		files: ["src/**/*.ts"],
+		languageOptions: {
+			parserOptions: {
+				tsconfigRootDir: import.meta.dirname,
+				// Reference root configs only, or ESLint gets confused and loops forever.
+				project: [
+					"./src/base/defs/tsconfig.json",
+					"./src/base/lang/tsconfig.json",
+					"./src/base/lang/impl/tsconfig.json",
+					"./src/base/floor/tsconfig.json",
+					"./src/base/game/tsconfig.json",
+					"./src/client/tsconfig.json",
+					"./src/server/tsconfig.json",
+					"./src/test/lang/tsconfig.json",
+				],
+			},
+		},
+		rules: {
 			"@typescript-eslint/no-non-null-assertion": "off",
 			"@typescript-eslint/no-unused-vars": "off",
 			"@typescript-eslint/no-namespace": "off",
@@ -135,6 +138,13 @@ export default defineConfig(
 		files: ["src/client/**/*.ts"],
 		rules: {
 			"no-restricted-globals": ["error", ...RESTRICTED_BROWSER_GLOBALS],
+		},
+	},
+	{
+		// Node.js scripts: this file, the bundler's, and the data scripts in src.
+		files: ["**/*.{js,mjs,cjs}"],
+		languageOptions: {
+			globals: { console: "readonly", process: "readonly" },
 		},
 	},
 );
