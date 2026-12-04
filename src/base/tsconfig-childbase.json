@@ -1,14 +1,12 @@
 {
 	"extends": "../tsconfig-childbase.json",
 	"compilerOptions": {
-		"baseUrl": ".",
 		"rootDir": ".",
 		"outDir":  "../../dist/.ts/src/base",
         "lib": ["es2020"],
 		"types": ["my-type-utils"],
 		"paths": {
 			":*": ["./*"],
-			//"*": ["./node_modules/*", "../node_modules/*", "../../node_modules/*"]
 		},
 	},
 }

@@ -116,7 +116,7 @@ export namespace English {
 				sum += freq[key]!;
 			}
 			for (const key in freq) {
-				freq[key as keyof typeof freq] *= 8 / sum;
+				freq[key]! *= 8 / sum;
 				// ^ above constant: 8 is between the 3rd and 4th top
 				// frequencies of alphabet letters in LETTER_FREQUENCY.
 			}

@@ -111,7 +111,7 @@ export abstract class Lang extends _Lang {
 		) {
 			const csp = this.csps[i]!;
 			if (!avoid.some((avoidSeq) => /*#__INLINE__*/Lang.EitherPrefixesOther(avoidSeq, csp.seq))) {
-				this.#hits[i] += 1.0 / this.#weights[i]!;
+				this.#hits[i]! += 1.0 / this.#weights[i]!;
 				let newPrev = i;
 				while (
 					next[newPrev] !== this.#size

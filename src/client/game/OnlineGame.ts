@@ -1,7 +1,7 @@
 import type { TimeoutHandle } from ":defs/Platform";
 import { GameEv } from ":defs/OnlineDefs";
 import {
-	Game, Coord,
+	Game, type Coord,
 	VisibleGrid, GetVisibleGridImpl,
 	Player, ClientPlayer,
 } from "./BrowserGame";

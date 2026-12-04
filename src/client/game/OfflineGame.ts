@@ -1,6 +1,6 @@
 import type { TimeoutHandle } from ":defs/Platform";
 import {
-	Game, Coord,
+	Game, type Coord,
 	VisibleGrid, Player, ClientPlayer,
 	GetVisibleGridImpl,
 } from "./BrowserGame";

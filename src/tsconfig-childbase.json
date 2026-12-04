@@ -4,7 +4,6 @@
 {
 	"extends": "../tsconfig-template.json",
 	"compilerOptions": {
-		"baseUrl": ".",
 		"rootDir": ".",
 		"outDir":  "../dist/.ts/src",
 	},

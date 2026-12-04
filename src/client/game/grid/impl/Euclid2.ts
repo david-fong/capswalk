@@ -105,8 +105,9 @@ function _mkMirroredPlayers(dim: System.Grid.Dimensions, desc: Player.UserInfo):
 }
 
 /** */
-function _mkSpotlight(dim: System.Grid.Dimensions): SVGDefsElement {
+function _mkSpotlight(dim: System.Grid.Dimensions): Readonly<{ defs: SVGDefsElement; spotlight: SVGGElement }> {
 	const defs = DomUtils.svg("defs");
+	const spotlight = DomUtils.svg("g", [style["spotlight"]]);
 	{
 		const gradient = DomUtils.svg("radialGradient");
 		gradient.id = ID.spotlightGradient;
@@ -120,13 +121,12 @@ function _mkSpotlight(dim: System.Grid.Dimensions): SVGDefsElement {
 	}{
 		const mask = DomUtils.svg("mask"); mask.id = ID.spotlightMask;
 		{
-			const copies = DomUtils.svg("g", [style["spotlight"]]);
-			if (StorageHooks.Local.moreAnimations) { copies.classList.add(style["animated-entity"]); }
+			if (StorageHooks.Local.moreAnimations) { spotlight.classList.add(style["animated-entity"]); }
 			{
 				const fill = DomUtils.svg("rect"); setAttrs(fill, {
 					fill:"#FFF", height:""+(3*dim.height), width:""+(3*dim.width), x:""+(-dim.width), y:""+(-dim.width)
 				});
-				copies.appendChild(fill);
+				spotlight.appendChild(fill);
 			}
 			_offsetUnits.forEach((ou) => {
 				const r = SPOTLIGHT_RADIUS;
@@ -135,13 +135,13 @@ function _mkSpotlight(dim: System.Grid.Dimensions): SVGDefsElement {
 					x: -r, y: -r, height: 2*r+1, width: 2*r+1,
 				});
 				rect.setAttribute("transform", `translate(${ou[0]*dim.width} ${ou[1]*dim.height})`);
-				copies.appendChild(rect);
+				spotlight.appendChild(rect);
 			});
-			mask.appendChild(copies);
+			mask.appendChild(spotlight);
 		}
 		defs.appendChild(mask);
 	}
-	return defs;
+	return Object.freeze({ defs, spotlight });
 }
 
 /**
@@ -201,7 +201,8 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 			const layer = wrapper.firstElementChild!.cloneNode() as SVGSVGElement;
 			layer.style.position = "absolute";
 			// layer.style.willChange = "transform";
-			layer.appendChild(_mkSpotlight(dim));
+			const { defs, spotlight } = _mkSpotlight(dim);
+			layer.appendChild(defs);
 			{
 				const fill = DomUtils.svg("rect"); setAttrs(fill, {
 					fill:"var(--colour-mainBg)", mask:`url(#${ID.spotlightMask})`,
@@ -209,9 +210,7 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 				});
 				layer.appendChild(fill);
 			}
-			this.spotlight = layer.getElementById(ID.spotlightMask)
-				.getElementsByClassName(style["spotlight"])
-				.item(0) as SVGGElement;
+			this.spotlight = spotlight;
 			wrapper.appendChild(layer);
 		}{
 			// Players Layer ===

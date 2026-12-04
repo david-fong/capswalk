@@ -1,5 +1,5 @@
 import {
-	JsUtils, Coord, Tile,
+	JsUtils, type Coord, type Tile,
 	GameMirror, Player, RobotPlayer,
 } from "../RobotPlayer";
 

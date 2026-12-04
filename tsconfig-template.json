@@ -4,8 +4,7 @@
 		"composite": true,
 
 		// Compiler Behaviour:
-		"moduleResolution": "node",
-		"esModuleInterop": true,
+		"moduleResolution": "bundler",
 		"resolveJsonModule": true,
 		"forceConsistentCasingInFileNames": true,
 		"skipLibCheck": true, // time-saving measure.
@@ -19,7 +18,7 @@
 		// Emit Flags:
 		"sourceMap": true,
 		//"removeComments": true,
-		"alwaysStrict": true,
+		"alwaysStrict": true, // kept for esbuild (TypeScript 6 implies it)
 		"useDefineForClassFields": true,
 
 		// Grammar Checking:
@@ -28,7 +27,7 @@
 		"noImplicitReturns": true,
 		"noImplicitAny": true,
 		"noUncheckedIndexedAccess": true,
-		"importsNotUsedAsValues": "error",
+		"verbatimModuleSyntax": true,
 		"noImplicitOverride": true,
 
 		// Linting:
