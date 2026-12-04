@@ -5,7 +5,7 @@ import type { Player as _Player } from ":game/player/Player";
 import type { Game } from ":game/Game";
 import { PickOne } from "::utils/PickOne";
 
-import { JsUtils, OmHooks, StorageHooks, BaseScreen } from "../../BaseScreen";
+import { JsUtils, DomUtils, OmHooks, StorageHooks, BaseScreen } from "../../BaseScreen";
 import style from "./style.m.css";
 
 // TODO.impl enforce lang and coord-sys compatibility (num leaves)
@@ -43,7 +43,7 @@ export abstract class _SetupScreen<SID extends BaseScreen.Id.SETUP_OFFLINE | Bas
 		const lwe
 			// @ts-expect-error : RO=
 			= this.langWeightExaggeration
-			= JsUtils.html("input", [style["lang-weight-exagg"]], {
+			= DomUtils.html("input", [style["lang-weight-exagg"]], {
 				type: "range",
 				min: "0",
 				max: Lang.WeightExaggeration.MAX.toString(),
@@ -51,10 +51,10 @@ export abstract class _SetupScreen<SID extends BaseScreen.Id.SETUP_OFFLINE | Bas
 				value: "1",
 			});
 		{
-			const list = JsUtils.html("datalist");
+			const list = DomUtils.html("datalist");
 			list.id = OmHooks.Screen.Impl.Setup.Id.LANG_WEIGHT_EXAGGERATION_LIST;
 			[{val:0,label:"0"}, {val:1,label:"1"}].forEach((tickDesc) => {
-				list.appendChild(JsUtils.html("option", [], {
+				list.appendChild(DomUtils.html("option", [], {
 					value: tickDesc.val.toString(),
 					label: tickDesc.label,
 				}));

@@ -1,4 +1,4 @@
-import type * as WebSocket from "ws";
+import type { Socket } from ":defs/Platform";
 import { JsUtils } from ":defs/JsUtils";
 import { Game } from ":game/Game";
 
@@ -178,7 +178,7 @@ export namespace Player {
 			readonly familyId: F;
 		}) & (
 			F extends typeof Player.Family.Human
-				? { readonly socket: WebSocket | undefined; }
+				? { readonly socket: Socket | undefined; }
 				: { readonly familyArgs: RobotPlayer.FamilySpecificPart[Exclude<F, "Human">]; }
 		);
 	};

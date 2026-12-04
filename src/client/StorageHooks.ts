@@ -1,4 +1,4 @@
-import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "::utils/DomUtils";
 import { Player } from ":defs/TypeDefs";
 
 /**
@@ -8,7 +8,7 @@ import { Player } from ":defs/TypeDefs";
 export namespace StorageHooks {
 	// Let's just take a moment to appreciate that TypeScript
 	// actually recognizes references to the example object.
-	export const Local = JsUtils.Web._makeSmartStorage("capswalk", localStorage, {
+	export const Local = DomUtils._makeSmartStorage("capswalk", localStorage, {
 		volumeBgMusic: 1,
 		volumeSfx: 1,
 
@@ -42,7 +42,7 @@ export namespace StorageHooks {
 	}
 
 	/** */
-	export const Session = JsUtils.Web._makeSmartStorage("capswalk", localStorage, Object.freeze({
+	export const Session = DomUtils._makeSmartStorage("capswalk", localStorage, Object.freeze({
 	}));
 
 	export namespace IDB {

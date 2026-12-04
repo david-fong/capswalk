@@ -1,12 +1,5 @@
 import AvatarValues from "./Avatars.json5";
 
-export const SCROLL_INTO_CENTER = Object.freeze(<const>{
-	behavior: "smooth",
-	block:    "center",
-	inline:   "center",
-});
-SCROLL_INTO_CENTER as ScrollIntoViewOptions;
-
 
 /** */
 export abstract class Player { }

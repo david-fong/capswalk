@@ -1,11 +1,12 @@
 import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "::utils/DomUtils";
 import { OmHooks } from ":defs/OmHooks";
 import { StorageHooks } from "../StorageHooks";
 import type { Game } from ":game/Game";
 import type { AllScreens } from "./AllScreens";
 import type { TopLevel } from "../TopLevel";
 
-export { JsUtils, OmHooks, StorageHooks };
+export { JsUtils, DomUtils, OmHooks, StorageHooks };
 
 const OMHC = OmHooks.Screen.Class;
 
@@ -22,7 +23,7 @@ export abstract class BaseScreen<SID extends BaseScreen.Id> {
 	protected readonly top: TopLevel;
 
 	readonly #parentElem: HTMLElement;
-	protected readonly baseElem = JsUtils.html("div", [OMHC.BASE]);
+	protected readonly baseElem = DomUtils.html("div", [OMHC.BASE]);
 
 	#isAlreadyLazyLoaded = false;
 
@@ -51,8 +52,8 @@ export abstract class BaseScreen<SID extends BaseScreen.Id> {
 		this.#parentElem        = ctx.parentElem;
 		this.requestGoToScreen  = ctx.goToScreen;
 		this.nav = Object.freeze({
-			prev: JsUtils.html("button"),
-			next: JsUtils.html("button"),
+			prev: DomUtils.html("button"),
+			next: DomUtils.html("button"),
 		});
 		JsUtils.propNoWrite(this as BaseScreen<SID>,
 			"screenId", "top", "baseElem", "nav", "requestGoToScreen",

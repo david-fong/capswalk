@@ -1,3 +1,4 @@
+import type { TimeoutHandle } from ":defs/Platform";
 import {
 	Game, Coord,
 	VisibleGrid, Player, ClientPlayer,
@@ -41,6 +42,14 @@ export class OfflineGame<S extends Coord.System = Coord.System> extends GameMana
 	// 	const func = () => super.processMoveRequest(req);
 	// 	setTimeout(func, 1000);
 	// }
+
+	public override setTimeout(callback: () => void, millis: number): TimeoutHandle {
+		return window.setTimeout(callback, millis);
+	}
+
+	public override cancelTimeout(handle: TimeoutHandle): void {
+		window.clearTimeout(handle);
+	}
 }
 Object.freeze(OfflineGame);
 Object.freeze(OfflineGame.prototype);

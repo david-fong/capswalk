@@ -1,5 +1,5 @@
 import style from "./grid.m.css";
-import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "::utils/DomUtils";
 
 import type { Coord } from ":floor/Tile";
 import type { Grid as BaseGrid } from ":floor/Grid";
@@ -18,13 +18,13 @@ export namespace VisibleGrid {
 		tiles.translate  = false; // https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/translate
 		tiles.spellcheck = false; // typically assumed by the UA, but it doesn't hurt to say explicitly.
 
-		const outer = JsUtils.html("div");
+		const outer = DomUtils.html("div");
 		outer.setAttribute("role", "presentation");
 		const inner = outer.attachShadow({ mode: "closed" });
 		tiles.classList.add(style["impl-body"]);
 		inner.appendChild(tiles);
-		JsUtils.Web.adoptStyleSheet(inner, "css-common.css");
-		JsUtils.Web.adoptStyleSheet(inner, "chunk/game-css.css");
+		DomUtils.adoptStyleSheet(inner, "css-common.css");
+		DomUtils.adoptStyleSheet(inner, "chunk/game-css.css");
 
 		return Object.freeze({
 			baseElem: outer,

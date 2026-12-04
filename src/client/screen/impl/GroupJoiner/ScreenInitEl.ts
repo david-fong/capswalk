@@ -1,7 +1,7 @@
 import { TopLevel } from "::TopLevel";
 import { Group } from ":defs/OnlineDefs";
 
-import { JsUtils, OmHooks, BaseScreen } from "../../BaseScreen";
+import { JsUtils, DomUtils, OmHooks, BaseScreen } from "../../BaseScreen";
 import style from "./style.m.css";
 type SID = BaseScreen.Id.GROUP_JOINER;
 
@@ -17,7 +17,7 @@ export abstract class _GroupJoinerScreenInitEl extends BaseScreen<SID> {
 		groupName:  HTMLInputElement;
 		passphrase: HTMLInputElement;
 	}>;
-	protected readonly groupNameDataList = JsUtils.html("datalist", [], { id: OmHooks.ID.CURRENT_HOST_GROUPS });
+	protected readonly groupNameDataList = DomUtils.html("datalist", [], { id: OmHooks.ID.CURRENT_HOST_GROUPS });
 
 
 	protected override _abstractLazyLoad(): void {
@@ -75,18 +75,18 @@ export abstract class _GroupJoinerScreenInitEl extends BaseScreen<SID> {
 
 	/** A helper for `_lazyLoad`. Does not hook up event processors. */
 	#initFormContents(): HTMLElement {
-		const contentWrapper = JsUtils.html("div"/*"form"*/, [
+		const contentWrapper = DomUtils.html("div"/*"form"*/, [
 			OmHooks.General.Class.INPUT_GROUP,
 			style["content-wrapper"],
 		], {});
 		function _mkInput(labelText: string, classStr: string): HTMLInputElement {
-			const input = JsUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM, classStr], {
+			const input = DomUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM, classStr], {
 				type: "text",
 				autocomplete: "off",
 				spellcheck: false,
 			});
 			// Label:
-			const label = JsUtils.html("label", [], { textContent: labelText });
+			const label = DomUtils.html("label", [], { textContent: labelText });
 			label.appendChild(input);
 			contentWrapper.appendChild(label);
 			return input;
@@ -118,7 +118,7 @@ export abstract class _GroupJoinerScreenInitEl extends BaseScreen<SID> {
 			this.in.serverUrl.setAttribute("list", OmHooks.ID.PUBLIC_GAME_SERVER_URLS);
 			const suggest = TopLevel.SiteServerTypeSuggestedGameServer[this.top.siteServerType];
 			if (suggest) {
-				const suggestOpt = JsUtils.html("option", [], {
+				const suggestOpt = DomUtils.html("option", [], {
 					value: suggest.value,
 					textContent: suggest.description,
 				});

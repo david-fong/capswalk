@@ -1,7 +1,6 @@
 import { Game } from ":game/Game"; export { Game };
-import { SCROLL_INTO_CENTER } from ":defs/TypeDefs";
 
-import { JsUtils, OmHooks, BaseScreen } from "../../BaseScreen";
+import { JsUtils, DomUtils, OmHooks, BaseScreen } from "../../BaseScreen";
 import style from "./style.m.css";
 import grid_style from "./grid.m.css";
 import type { OfflineGame } from "::game/OfflineGame";
@@ -23,8 +22,8 @@ export abstract class _PlayScreenInitEl<
 		//isecObserver: IntersectionObserver;
 	}>;
 
-	protected readonly playersBar = JsUtils.html("div", [style["players-bar"]]);
-	protected readonly seqBuffer = JsUtils.html("span", [grid_style["seq-buffer"]]);
+	protected readonly playersBar = DomUtils.html("div", [style["players-bar"]]);
+	protected readonly seqBuffer = DomUtils.html("span", [grid_style["seq-buffer"]]);
 
 	protected readonly btn: Readonly<{
 		/**
@@ -60,7 +59,7 @@ export abstract class _PlayScreenInitEl<
 			pauseOl: _gridHtml.pauseOl,
 		});
 		JsUtils.propNoWrite(this as _PlayScreenInitEl<SID>, "grid", "playersBar");
-		JsUtils.Web.prependComment(this.grid.implHost, "grid impl host");
+		DomUtils.prependComment(this.grid.implHost, "grid impl host");
 		this.grid.implHost.appendChild(document.createComment("grid impl"));
 		_gridHtml.grid.appendChild(this.seqBuffer);
 
@@ -83,7 +82,7 @@ export abstract class _PlayScreenInitEl<
 		    entries.forEach((value) => {
 		        console.log(value.intersectionRatio);
 		        if (!value.isIntersecting) {
-		            value.target.scrollIntoView(SCROLL_INTO_CENTER);
+		            value.target.scrollIntoView(DomUtils.SCROLL_INTO_CENTER);
 		        }
 		    });
 		}, {
@@ -116,7 +115,7 @@ export abstract class _PlayScreenInitEl<
 
 	/** */
 	#initializeControlsBar(): void {
-		const controlsBar = JsUtils.html("div", [
+		const controlsBar = DomUtils.html("div", [
 			OmHooks.General.Class.CENTER_CONTENTS,
 			OmHooks.General.Class.INPUT_GROUP,
 			style["controls-bar"],
@@ -127,7 +126,7 @@ export abstract class _PlayScreenInitEl<
 			buttonText: string,
 			button?: TU.Omit<HTMLButtonElement, "onclick">,
 		): HTMLButtonElement {
-			button = button ?? JsUtils.html("button");
+			button = button ?? DomUtils.html("button");
 			// Note that these below are set outside of mkEl, since they
 			// must apply if a button is provided as an argument.
 			button.classList.add(OmHooks.General.Class.INPUT_GROUP_ITEM);
@@ -170,26 +169,26 @@ export namespace _PlayScreenInitEl {
 		pauseOl: HTMLElement,
 	}> {
 		const CSS_FX = OmHooks.General.Class;
-		const base = JsUtils.html("div", [style["grid-wrapper"]]);
+		const base = DomUtils.html("div", [style["grid-wrapper"]]);
 		base.setAttribute("role", "presentation");
 
-		const grid = JsUtils.html("div", [grid_style["this"]], { tabIndex: 0 });
+		const grid = DomUtils.html("div", [grid_style["this"]], { tabIndex: 0 });
 		grid.setAttribute("role", "textbox");
 		grid.setAttribute("aria-label", "Game Grid");
 
 		// Grid Scroll Wrapper:
-		const scrollOuter = JsUtils.html("div", [
+		const scrollOuter = DomUtils.html("div", [
 			//CSS_FX.FILL_PARENT,
 			grid_style["scroll-outer"],
 		]);
 		scrollOuter.setAttribute("role", "presentation");
 
-		const pauseOl = JsUtils.html("div", [
+		const pauseOl = DomUtils.html("div", [
 			CSS_FX.FILL_PARENT,
 			CSS_FX.CENTER_CONTENTS,
 			grid_style["pause-overlay"],
 		], {});
-		pauseOl.appendChild(JsUtils.html("div", [], {
+		pauseOl.appendChild(DomUtils.html("div", [], {
 			textContent: "(Click to Unpause)"
 		}));
 		scrollOuter.appendChild(pauseOl);

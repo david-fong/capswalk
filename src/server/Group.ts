@@ -1,6 +1,7 @@
 import type WebSocket from "ws";
 import { JsUtils } from ":defs/JsUtils";
-import { SOCKET_ID, JoinerEv, GroupEv } from ":defs/OnlineDefs";
+import { JoinerEv, GroupEv } from ":defs/OnlineDefs";
+import { SOCKET_ID } from "./SocketId";
 
 import type { Game } from ":game/Game";
 import type { Coord } from ":floor/Tile";

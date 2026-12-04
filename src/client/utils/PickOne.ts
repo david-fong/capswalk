@@ -1,4 +1,4 @@
-import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "./DomUtils";
 import style from "./pickone.m.css";
 
 
@@ -25,7 +25,7 @@ export abstract class PickOne<O extends PickOne._Option> {
 	#isValid: boolean;
 
 	public constructor() {
-		const base = JsUtils.html("div", [style["this"]], {
+		const base = DomUtils.html("div", [style["this"]], {
 			tabIndex: 0,
 		});
 		base.setAttribute("role", "listbox");
@@ -146,7 +146,7 @@ export namespace PickOne {
 		#disabled: boolean;
 		#notifyParentOfDisabledChange: (me: _Option) => void;
 		public constructor() {
-			const base = this.baseElem = JsUtils.html("div", [style["opt"]]);
+			const base = this.baseElem = DomUtils.html("div", [style["opt"]]);
 			base.setAttribute("role", "option");
 			this.#disabled = false;
 		}

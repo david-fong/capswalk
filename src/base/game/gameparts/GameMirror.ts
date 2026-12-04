@@ -1,3 +1,4 @@
+import type { Socket, TimeoutHandle } from ":defs/Platform";
 import { JsUtils} from ":defs/JsUtils";
 import { Game } from "../Game";
 import { Lang } from ":lang/Lang";
@@ -202,7 +203,7 @@ export abstract class GameMirror<S extends Coord.System = Coord.System> {
 	 * Must eventually result in a call to commitStateChange.
 	 * Crosses the network boundary for online games.
 	 */
-	public abstract requestStateChange(desc: StateChange.Req, authorSock?: any): void;
+	public abstract requestStateChange(desc: StateChange.Req, authorSock?: Socket): void;
 
 	/** @virtual */
 	protected commitTileMods(coord: Coord, changes: Tile.Changes): void {
@@ -220,7 +221,7 @@ export abstract class GameMirror<S extends Coord.System = Coord.System> {
 	}
 
 	/** @virtual */
-	protected commitStateChange(desc: StateChange.Res, authorSock?: WebSocket): void {
+	protected commitStateChange(desc: StateChange.Res, authorSock?: Socket): void {
 		JsUtils.deepFreeze(desc);
 		const author = this.players[desc.author]!;
 
@@ -246,15 +247,11 @@ export abstract class GameMirror<S extends Coord.System = Coord.System> {
 		}
 	}
 
-	/** */
-	public setTimeout(callback: TimerHandler, millis: number, ...args: any[]): number {
-		return setTimeout(callback, millis, args);
-	}
+	/** Each platform implements timers with its own `setTimeout`. */
+	public abstract setTimeout(callback: () => void, millis: number): TimeoutHandle;
 
 	/** */
-	public cancelTimeout(handle: number): void {
-		clearTimeout(handle);
-	}
+	public abstract cancelTimeout(handle: TimeoutHandle): void;
 }
 Object.freeze(GameMirror);
 Object.freeze(GameMirror.prototype);

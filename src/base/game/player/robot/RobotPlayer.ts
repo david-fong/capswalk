@@ -2,6 +2,7 @@ import { JsUtils } from ":defs/JsUtils";
 import { Game } from ":game/Game";
 import type { Coord, Tile } from ":floor/Tile";
 import type { GameMirror } from ":game/gameparts/GameMirror";
+import type { TimeoutHandle } from ":defs/Platform";
 
 export { JsUtils };
 export type { Coord, Tile };
@@ -25,7 +26,7 @@ export abstract class RobotPlayer extends Player {
 
 	#nextMovementTimerMultiplier: number = undefined!;
 
-	#scheduledMovementCallbackId: number = undefined!;
+	#scheduledMovementCallbackId: TimeoutHandle = undefined!;
 
 	/**
 	 * @see RobotPlayer.of for the public, non-abstract interface.
@@ -86,7 +87,6 @@ export abstract class RobotPlayer extends Player {
 		this.#scheduledMovementCallbackId = this.game.setTimeout(
 			this.#movementContinue.bind(this),
 			this.computeNextMovementTimer() * this.#nextMovementTimerMultiplier,
-			// * Callback function arguments go here.
 		);
 	}
 }

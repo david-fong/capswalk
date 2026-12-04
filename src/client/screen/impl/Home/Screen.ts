@@ -1,4 +1,4 @@
-import { JsUtils, OmHooks, BaseScreen } from "../../BaseScreen";
+import { DomUtils, OmHooks, BaseScreen } from "../../BaseScreen";
 import style from "./style.m.css";
 
 /** */
@@ -11,7 +11,7 @@ export class HomeScreen extends BaseScreen<BaseScreen.Id.HOME> {
 			style["this"],
 		);
 
-		const nav = JsUtils.html("div", [
+		const nav = DomUtils.html("div", [
 			OmHooks.General.Class.INPUT_GROUP,
 			style["nav"],
 		]);
@@ -67,7 +67,7 @@ export class HomeScreen extends BaseScreen<BaseScreen.Id.HOME> {
 			screenId: BaseScreen.Id;
 		}>>((desc) => Object.freeze(desc))
 		.forEach((desc) => {
-			const button = JsUtils.html("button");
+			const button = DomUtils.html("button");
 			button.addEventListener("click", (ev) => {
 				// TODO.impl play a health-up sound.
 				// this.top.sfx.;
@@ -91,7 +91,7 @@ export class HomeScreen extends BaseScreen<BaseScreen.Id.HOME> {
 			href: URL;
 		}>>((desc) => Object.freeze(desc))
 		.forEach((desc) => {
-			const a = JsUtils.html("a", [], {
+			const a = DomUtils.html("a", [], {
 				href: (desc.href).toString(),
 				//referrerPolicy: "strict-origin-when-cross-origin",
 				target: "_blank",

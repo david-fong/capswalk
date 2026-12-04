@@ -2,7 +2,7 @@ import { Player } from ":defs/TypeDefs";
 import { Group, GroupEv } from ":defs/OnlineDefs";
 import type { Game } from ":game/Game";
 
-import { JsUtils, OmHooks, StorageHooks, BaseScreen } from "../../BaseScreen";
+import { JsUtils, DomUtils, OmHooks, StorageHooks, BaseScreen } from "../../BaseScreen";
 type SID = BaseScreen.Id.GROUP_LOBBY;
 import style from "./style.m.css";
 
@@ -11,7 +11,7 @@ export class GroupLobbyScreen extends BaseScreen<SID> {
 
 	/** A map from uid to descriptors of players' info. */
 	private readonly players = new Map<string, GroupLobbyScreen.UserInfo>();
-	private readonly teamsElem = JsUtils.html("div", [style["teams-section"]]);
+	private readonly teamsElem = DomUtils.html("div", [style["teams-section"]]);
 	private readonly teamElems = new Map<number, HTMLElement>();
 
 	private readonly in: Readonly<{
@@ -55,12 +55,12 @@ export class GroupLobbyScreen extends BaseScreen<SID> {
 
 	/** */
 	#createInputs(): void {
-		const base = JsUtils.html("div", [
+		const base = DomUtils.html("div", [
 			OmHooks.General.Class.INPUT_GROUP,
 			style["client-info-section"],
 		]);
 
-		const uname = JsUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM], {
+		const uname = DomUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM], {
 			type      : "text",
 			minLength : 1,
 			maxLength : Player.Username.MAX_LENGTH,
@@ -71,7 +71,7 @@ export class GroupLobbyScreen extends BaseScreen<SID> {
 		});
 		base.appendChild(uname);
 
-		const teamId = JsUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM], {
+		const teamId = DomUtils.html("input", [OmHooks.General.Class.INPUT_GROUP_ITEM], {
 			type: "number",
 			min: "0", max: "0", step: "1", value: "0",
 			onchange: this.#submitInputs.bind(this),
@@ -79,7 +79,7 @@ export class GroupLobbyScreen extends BaseScreen<SID> {
 		teamId.classList.add();
 		base.appendChild(teamId);
 
-		const avatar = JsUtils.html("select");
+		const avatar = DomUtils.html("select");
 		// TODO.impl avatar selection element
 
 		// @ts-expect-error : RO=
@@ -156,7 +156,7 @@ export class GroupLobbyScreen extends BaseScreen<SID> {
 
 			// If player is joining a team that has no HTML element yet:
 			if (desc && !this.teamElems.has(desc.teamId)) {
-				const teamElem = JsUtils.html("div", [style["team"]]);
+				const teamElem = DomUtils.html("div", [style["team"]]);
 				this.teamElems.set(desc.teamId, teamElem);
 				teamElem.onclick = (ev) => {
 					this.in.teamId.value = desc.teamId.toString();
@@ -196,9 +196,9 @@ export namespace GroupLobbyScreen {
 		}>;
 
 		public constructor(desc: Player.UserInfo) {
-			this.base = JsUtils.html("div", [style["player"]]);
+			this.base = DomUtils.html("div", [style["player"]]);
 			const mkDiv = (): HTMLDivElement => {
-				const div = JsUtils.html("div");
+				const div = DomUtils.html("div");
 				this.base.appendChild(div);
 				return div;
 			};

@@ -1,4 +1,4 @@
-import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "::utils/DomUtils";
 import { StorageHooks } from "::StorageHooks";
 import type { Coord, Tile } from ":floor/Tile";
 import type { Grid as AbstractGrid } from ":floor/Grid";
@@ -34,12 +34,12 @@ function setAttrs(el: Element, attrs: Record<string, string | number>): void {
 
 /** */
 function _mkGridDefs(): SVGDefsElement {
-	const defs = JsUtils.svg("defs");
-	const pattern = JsUtils.svg("pattern"); setAttrs(pattern, {
+	const defs = DomUtils.svg("defs");
+	const pattern = DomUtils.svg("pattern"); setAttrs(pattern, {
 		id: ID.tilePattern, patternUnits:"userSpaceOnUse",
 		height:"1", width:"1", viewBox:"0,0,1,1",
 	});
-	const t = JsUtils.svg("rect", [style["tile"]]);
+	const t = DomUtils.svg("rect", [style["tile"]]);
 	setAttrs(t, { height: 0.8, width: 0.8, x: 0.1, y: 0.1, rx: 0.1 });
 	pattern.appendChild(t);
 	defs.appendChild(pattern);
@@ -50,7 +50,7 @@ function _mkGridDefs(): SVGDefsElement {
 function _mkMirroredChars(iac: IAC.Bare, dim: System.Grid.Dimensions): readonly SVGTextElement[] {
 	// TODO.design different kinds of wrapping. Don't create nodes that will never be displayed.
 	const { height: h, width: w } = dim;
-	const copies = [JsUtils.svg("text"), JsUtils.svg("text"), JsUtils.svg("text"), JsUtils.svg("text")].freeze();
+	const copies = [DomUtils.svg("text"), DomUtils.svg("text"), DomUtils.svg("text"), DomUtils.svg("text")].freeze();
 	setAttrs(copies[0]!, { x:   iac.x + 0.5, y:   iac.y + 0.5 });
 	setAttrs(copies[1]!, { x: w+iac.x + 0.5, y:   iac.y + 0.5 });
 	setAttrs(copies[2]!, { x:   iac.x + 0.5, y: h+iac.y + 0.5 });
@@ -60,16 +60,16 @@ function _mkMirroredChars(iac: IAC.Bare, dim: System.Grid.Dimensions): readonly 
 
 /** */
 function __mkPlayer(desc: Player.UserInfo): SVGGElement {
-	const player = JsUtils.svg("g"); setAttrs(player, {
+	const player = DomUtils.svg("g"); setAttrs(player, {
 		height: 1, width: 1, viewBox: "0,0,1,1",
 	}); {
-		/* const back = JsUtils.svg("rect", [style["tile"]]);
+		/* const back = DomUtils.svg("rect", [style["tile"]]);
 		setAttrs(back, { height: 0.8, width: 0.8, x: 0.1, y: 0.1, rx: 0.1 });
 		player.appendChild(back); */
 	}{
 		switch (StorageHooks.Local.emojiFont) {
 		case "system": {
-			const emoji = JsUtils.svg("text", [style["char"]], { textContent: desc.avatar });
+			const emoji = DomUtils.svg("text", [style["char"]], { textContent: desc.avatar });
 			setAttrs(emoji, { x: 0.5, y: 0.5 });
 			player.appendChild(emoji);
 			break;
@@ -79,7 +79,7 @@ function __mkPlayer(desc: Player.UserInfo): SVGGElement {
 				.map((c) => c.codePointAt(0)!.toString(16))
 				.slice(0,-1) // remove the "variant-16 code point"
 				.join("-");
-			const emoji = JsUtils.svg("image"); setAttrs(emoji, {
+			const emoji = DomUtils.svg("image"); setAttrs(emoji, {
 				href: `https://twemoji.maxcdn.com/v/latest/svg/${code}.svg`,
 				height: 1, width: 1, alt: desc.avatar,
 			});
@@ -94,7 +94,7 @@ function __mkPlayer(desc: Player.UserInfo): SVGGElement {
 const _offsetUnits = ([[0,0],[1,0],[0,1],[1,1]] as [x: number, y: number][]).freeze();
 /** */
 function _mkMirroredPlayers(dim: System.Grid.Dimensions, desc: Player.UserInfo): SVGGElement {
-	const copies = JsUtils.svg("g", [style["player"]]);
+	const copies = DomUtils.svg("g", [style["player"]]);
 	if (StorageHooks.Local.moreAnimations) { copies.classList.add(style["animated-entity"]); }
 	_offsetUnits.forEach((ou) => {
 		const p = __mkPlayer(desc);
@@ -106,31 +106,31 @@ function _mkMirroredPlayers(dim: System.Grid.Dimensions, desc: Player.UserInfo):
 
 /** */
 function _mkSpotlight(dim: System.Grid.Dimensions): SVGDefsElement {
-	const defs = JsUtils.svg("defs");
+	const defs = DomUtils.svg("defs");
 	{
-		const gradient = JsUtils.svg("radialGradient");
+		const gradient = DomUtils.svg("radialGradient");
 		gradient.id = ID.spotlightGradient;
 		gradient.append(...[{ o:10, a:"F" }, { o:40, a:"6" }, { o:70, a:"1" }, { o:100, a:"0" }].map((desc) => {
-			const stop = JsUtils.svg("stop"); setAttrs(stop, {
+			const stop = DomUtils.svg("stop"); setAttrs(stop, {
 				offset:`${desc.o}%`, "stop-color":`#000${desc.a}`,
 			});
 			return stop;
 		}));
 		defs.appendChild(gradient);
 	}{
-		const mask = JsUtils.svg("mask"); mask.id = ID.spotlightMask;
+		const mask = DomUtils.svg("mask"); mask.id = ID.spotlightMask;
 		{
-			const copies = JsUtils.svg("g", [style["spotlight"]]);
+			const copies = DomUtils.svg("g", [style["spotlight"]]);
 			if (StorageHooks.Local.moreAnimations) { copies.classList.add(style["animated-entity"]); }
 			{
-				const fill = JsUtils.svg("rect"); setAttrs(fill, {
+				const fill = DomUtils.svg("rect"); setAttrs(fill, {
 					fill:"#FFF", height:""+(3*dim.height), width:""+(3*dim.width), x:""+(-dim.width), y:""+(-dim.width)
 				});
 				copies.appendChild(fill);
 			}
 			_offsetUnits.forEach((ou) => {
 				const r = SPOTLIGHT_RADIUS;
-				const rect = JsUtils.svg("rect"); setAttrs(rect, {
+				const rect = DomUtils.svg("rect"); setAttrs(rect, {
 					fill: `url(#${ID.spotlightGradient})`,
 					x: -r, y: -r, height: 2*r+1, width: 2*r+1,
 				});
@@ -161,12 +161,12 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 		const dim = desc.dimensions;
 		const marginX = (typeof dim._render.wrapX === "number") ? dim._render.wrapX : 0;
 		const marginY = (typeof dim._render.wrapY === "number") ? dim._render.wrapY : 0;
-		const wrapper = JsUtils.html("div");
+		const wrapper = DomUtils.html("div");
 		// Note: using a separate SVG for the layers causes the repaint
 		// area with animations to be more constrained in Chrome browser.
 		{
 			// Character Grid Layer ===
-			const layer = JsUtils.svg("svg", [style["grid"]]); setAttrs(layer, {
+			const layer = DomUtils.svg("svg", [style["grid"]]); setAttrs(layer, {
 				height: `${PHYSICAL_TILE_WIDTH/((desc.langCharFontScaling-1)/2+1)*dim.height}em`,
 				width:  `${PHYSICAL_TILE_WIDTH/((desc.langCharFontScaling-1)/2+1)*dim.width }em`,
 				// viewBox: `0, 0, ${2*dim.width}, ${2*dim.height}`,
@@ -175,14 +175,14 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 			});
 			layer.appendChild(_mkGridDefs());
 			{
-				const tiles = JsUtils.svg("rect"); setAttrs(tiles, {
+				const tiles = DomUtils.svg("rect"); setAttrs(tiles, {
 					height:"100%", width:"100%", x:`${dim.width/2-marginX}`, y:`${dim.height/2-marginY}`,
 					fill:`url(#${ID.tilePattern})`, role:"presentation",
 				});
 				layer.appendChild(tiles);
 			}{
 				// Mirrored Grid of Characters
-				const allChars = JsUtils.svg("g", [style["char"]]); {
+				const allChars = DomUtils.svg("g", [style["char"]]); {
 					// Language Characters
 					const thisChars: (readonly SVGTextElement[])[] = [];
 					this.forEach((tile) => {
@@ -203,7 +203,7 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 			// layer.style.willChange = "transform";
 			layer.appendChild(_mkSpotlight(dim));
 			{
-				const fill = JsUtils.svg("rect"); setAttrs(fill, {
+				const fill = DomUtils.svg("rect"); setAttrs(fill, {
 					fill:"var(--colour-mainBg)", mask:`url(#${ID.spotlightMask})`,
 					height:"100%", width:"100%", x:`${dim.width/2-marginX}`, y:`${dim.height/2-marginY}`,
 				});

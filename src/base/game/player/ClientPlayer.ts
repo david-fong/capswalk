@@ -51,7 +51,7 @@ export class ClientPlayer extends Player {
 	 *
 	 * @returns The new value of this player's sequence buffer.
 	 */
-	public processKeyboardInput(event: KeyboardEvent): string {
+	public processKeyboardInput(event: Readonly<{ key: string; repeat: boolean }>): string {
 		if (this.game.status !== Game.Status.PLAYING
 		 || this.reqBuffer.isFull
 		) return this.seqBuffer; //⚡

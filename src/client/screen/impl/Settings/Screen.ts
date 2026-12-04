@@ -1,6 +1,6 @@
 import { PickOne as _PickOne } from "::utils/PickOne";
 import { ColourPickOne } from "./Colours";
-import { JsUtils, StorageHooks, BaseScreen } from "../../BaseScreen";
+import { DomUtils, StorageHooks, BaseScreen } from "../../BaseScreen";
 import style from "./style.m.css";
 import { EmojiSetPickOne } from "::screen/impl/Settings/Emojis";
 
@@ -30,13 +30,13 @@ export class SettingsScreen extends BaseScreen<BaseScreen.Id.SETTINGS> {
 export namespace SettingsScreen {
 	/** */
 	export function _mkMoreAnimationsCheckBox(): HTMLElement {
-		const base = JsUtils.html("div");
+		const base = DomUtils.html("div");
 		const htmlFor = Math.random().toString();
-		const label = JsUtils.html("label", [], {
+		const label = DomUtils.html("label", [], {
 			textContent: "Enable more animations (consumes slightly more battery)",
 			htmlFor,
 		});
-		const input = JsUtils.html("input", [], { type: "checkbox", id: htmlFor });
+		const input = DomUtils.html("input", [], { type: "checkbox", id: htmlFor });
 		input.checked = StorageHooks.Local.moreAnimations;
 		input.addEventListener("change", () => {
 			StorageHooks.Local.moreAnimations = input.checked;

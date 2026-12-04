@@ -1,7 +1,9 @@
 import type WebSocket from "ws";
+import type { TimeoutHandle } from ":defs/Platform";
 
 import { JsUtils } from ":defs/JsUtils";
-import { SOCKET_ID, GroupEv, GameEv } from ":defs/OnlineDefs";
+import { GroupEv, GameEv } from ":defs/OnlineDefs";
+import { SOCKET_ID } from "./SocketId";
 import type { Game } from ":game/Game";
 import type { Coord } from ":floor/Tile";
 import type { StateChange } from ":game/StateChange";
@@ -13,7 +15,7 @@ import { GameManager } from ":game/gameparts/GameManager";
 
 /** @this ServerGame */
 function gameOnSocketMessage<S extends Coord.System>(this: ServerGame<S>, ev: WebSocket.MessageEvent): void {
-	const [evName, ...args] = JSON.parse(ev.data as string) as [string, ...any[]];
+	const [evName, ...args] = JSON.parse(String(ev.data)) as [string, ...any[]];
 	const socket = ev.target;
 	switch (evName) {
 		case GameEv.IN_GAME: this.requestStateChange(args[0], socket); break;
@@ -102,7 +104,7 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 			new Promise<void>((resolve) => {
 				// TODO.impl timeouts to handle edge-cases of users leaving. Also in reset().
 				s.addEventListener("message", (ev) => {
-					if (JSON.parse(ev.data)[0] === GameEv.RESET) {
+					if (JSON.parse(String(ev.data))[0] === GameEv.RESET) {
 						resolve();
 					}
 				}, { once: true });
@@ -124,7 +126,7 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 		Promise.all(Array.from(this.sockets, (s) =>
 			new Promise<void>((resolve) => {
 				s.addEventListener("message", (ev) => {
-					if (JSON.parse(ev.data)[0] === GameEv.UNPAUSE) { // <- clients send this upon receiving resetSer
+					if (JSON.parse(String(ev.data))[0] === GameEv.UNPAUSE) { // <- clients send this upon receiving resetSer
 						resolve();
 					}
 				}, { once: true });
@@ -144,12 +146,12 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 	}
 
 
-	public override setTimeout(callback: () => void, millis: number, ...args: any[]): number {
-		return setTimeout(callback, millis, args).unref() as unknown as number;
+	public override setTimeout(callback: () => void, millis: number): TimeoutHandle {
+		return setTimeout(callback, millis).unref();
 	}
 
-	public override cancelTimeout(handle: number): void {
-		clearTimeout(handle as unknown as NodeJS.Timer);
+	public override cancelTimeout(handle: TimeoutHandle): void {
+		clearTimeout(handle);
 	}
 
 	public override statusBecomePlaying(): void {

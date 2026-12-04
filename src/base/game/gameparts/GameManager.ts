@@ -1,3 +1,4 @@
+import type { Socket } from ":defs/Platform";
 import { JsUtils } from ":defs/JsUtils";
 import { Lang, LangDescs } from ":lang/Lang";
 import { Game } from "../Game";
@@ -109,7 +110,7 @@ export abstract class GameManager<
 	/**
 	 * @param authorSock - Only passed on the server.
 	 */
-	public override requestStateChange(req: StateChange.Req, authorSock?: WebSocket): void {
+	public override requestStateChange(req: StateChange.Req, authorSock?: Socket): void {
 		const author = this.players[req.author]!;
 		if (req.lastRejectId !== author.reqBuffer.lastRejectId) {
 			// client hasn't received previously sent reject ID yet.

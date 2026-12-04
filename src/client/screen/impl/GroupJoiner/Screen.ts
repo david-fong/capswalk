@@ -1,6 +1,6 @@
 import { Group, JoinerEv, GroupEv } from ":defs/OnlineDefs";
 
-import { JsUtils, BaseScreen, StorageHooks } from "../../BaseScreen";
+import { DomUtils, BaseScreen, StorageHooks } from "../../BaseScreen";
 import { _GroupJoinerScreenInitEl } from "./ScreenInitEl";
 
 /** */
@@ -111,7 +111,7 @@ export class GroupJoinerScreen extends _GroupJoinerScreenInitEl {
 		const mkOpt = (groupName: Group.Name): OptEl => {
 			// If we didn't know about this group yet, create a new
 			// option for it (Insert into list in alphabetical order):
-			const newOpt = JsUtils.html("option", [], { value: groupName });
+			const newOpt = DomUtils.html("option", [], { value: groupName });
 			for (const otherOpt of dataListArr) {
 				if (newOpt.value.localeCompare(otherOpt.value) < 0) {
 					this.groupNameDataList.insertBefore(newOpt, otherOpt);

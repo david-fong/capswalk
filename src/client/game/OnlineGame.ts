@@ -1,3 +1,4 @@
+import type { TimeoutHandle } from ":defs/Platform";
 import { GameEv } from ":defs/OnlineDefs";
 import {
 	Game, Coord,
@@ -64,6 +65,14 @@ export class OnlineGame<S extends Coord.System = Coord.System> extends GameMirro
 	 */
 	public override requestStateChange(desc: StateChange.Req): void {
 		this.ws.send(JSON.stringify([GameEv.IN_GAME, desc]));
+	}
+
+	public override setTimeout(callback: () => void, millis: number): TimeoutHandle {
+		return window.setTimeout(callback, millis);
+	}
+
+	public override cancelTimeout(handle: TimeoutHandle): void {
+		window.clearTimeout(handle);
 	}
 }
 Object.freeze(OnlineGame);

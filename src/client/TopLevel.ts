@@ -1,4 +1,5 @@
 import { JsUtils } from ":defs/JsUtils";
+import { DomUtils } from "::utils/DomUtils";
 import { OmHooks } from ":defs/OmHooks";
 import { StorageHooks } from "./StorageHooks";
 import type { _PlayScreen } from "./screen/impl/Play/_Screen";
@@ -62,7 +63,7 @@ export class TopLevel {
 
 		const allScreensElem = document.getElementById(OmHooks.Screen.Id.ALL_SCREENS);
 		if (!allScreensElem) { throw new Error("never"); }
-		JsUtils.Web.prependComment(allScreensElem, "ALL SCREENS CONTAINER");
+		DomUtils.prependComment(allScreensElem, "ALL SCREENS CONTAINER");
 		this.#allScreens = new AllScreens(this, allScreensElem);
 
 		//
