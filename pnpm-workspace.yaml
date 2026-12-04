@@ -1,0 +1,6 @@
+# pnpm settings for the project's main install.
+# https://pnpm.io/settings
+
+# Allow/deny deps' install scripts.
+allowBuilds:
+  "@parcel/watcher": false # only builds from source on request; its prebuilt binary is an optional dependency

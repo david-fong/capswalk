@@ -8,10 +8,15 @@ import { EmojiSetPickOne } from "::screen/impl/Settings/Emojis";
 export class SettingsScreen extends BaseScreen<BaseScreen.Id.SETTINGS> {
 
 	protected override _abstractLazyLoad(): void {
+		// Loads every colour scheme's CSS in one chunk. A path webpack can't
+		// work out at build time makes it bundle all files the pattern matches
+		// ("lazy-once": one chunk, loaded by the first call). The chunk loads
+		// before the name is looked up, so a name without a file ("default")
+		// only rejects afterwards.
 		import(
 			/* webpackChunkName: "colour-schemes" */
 			/* webpackMode: "lazy-once" */
-			`../../../colours/schemes/${void 0}.css`
+			`../../../colours/schemes/${StorageHooks.Local.colourSchemeId}.css`
 		).catch(() => {
 			// yeet!
 		});

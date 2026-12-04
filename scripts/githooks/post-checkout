@@ -7,10 +7,10 @@
 changed_files="$(git diff-tree -r --name-only --no-commit-id HEAD@{1} HEAD)"
 
 check_run() {
-	echo "$changed_files" | grep --quiet "$1" && echo " * changes detected in $1" && echo " * running $2" && eval "$2"
+	echo "$changed_files" | grep --quiet "$1" && echo " * changes detected in files matching $1" && echo " * running $2" && eval "$2"
 }
 
-# Example usage
-# In this example it's used to run `npm install` if package.json changed and `bower install` if `bower.json` changed.
+# Reinstall each package whose installed versions changed (its lockfile changes whenever they do).
 # TODO.build this fails on commits whose lockfile pnpm 12 can't read: pre-pnpm ones, and lockfile versions before v9.
-check_run package.json "pnpm install --frozen-lockfile"
+check_run '^pnpm-lock\.yaml$' "pnpm install --frozen-lockfile"
+check_run '^scripts/webpack/pnpm-lock\.yaml$' "pnpm -C scripts/webpack install --frozen-lockfile"

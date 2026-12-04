@@ -37,20 +37,20 @@
     "serve": "node --enable-source-maps --disable-proto=delete --title='capswalk-server' -- ./dist/server/index.js"
   },
   "dependencies": {
-    "koa": "^2.14.2",
+    "koa": "^2.16.4",
     "koa-static": "^5.0.0",
-    "ws": "^8.14.2"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.0.1",
-    "@types/koa": "^2.13.9",
-    "@types/koa-static": "^4.0.2",
+    "@types/koa": "^2.15.2",
+    "@types/koa-static": "^4.0.4",
     "@types/node": "^26.6.11",
-    "@types/ws": "^8.5.6",
+    "@types/ws": "^8.18.2",
     "eslint": "^10.16.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "typescript-plugin-css-modules": "^5.0.1"
+    "typescript-plugin-css-modules": "^5.3.1"
   }
 }

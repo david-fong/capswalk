@@ -59,6 +59,10 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 	config.module.rules.push(...WEB_MODULE_RULES());
 	Object.assign(config.resolve.alias, {});
 
+	// html-webpack-plugin already minifies the page. webpack's own HTML
+	// minifier would also rewrite the inline script after
+	// csp-html-webpack-plugin has hashed it, so the CSP would block it.
+	config.optimization.minimizeOptions = { html: false };
 	config.optimization.minimizer = ["...", new CssMinimizerPlugin({
 		minimizerOptions: { preset: ["default", { discardComments: {} }] }
 	})];
