@@ -49,9 +49,8 @@ export namespace ScoreInfo {
 		}
 
 		public reset(): void {
-			(Object.getOwnPropertyNames(Player.MoveType) as
-				Array<Player.MoveType>).forEach((key) => {
-				this.moveCounts[key] = 0;
+			Object.values(Player.MoveType).forEach((moveType) => {
+				this.moveCounts[moveType] = 0;
 			});
 		}
 	}

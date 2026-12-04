@@ -71,13 +71,13 @@ export namespace JsUtils {
 	 */
 	export function camelCaseTransforms(camelCaseName: string): CamelCaseNameTransforms {
 		const spaceyLowercase = camelCaseName.replace(/[A-Z]/g, (letter) => " " + letter.toLowerCase());
-		return Object.freeze(<CamelCaseNameTransforms>{
+		return Object.freeze({
 			spaceyLowercase,
 			spaceyUppercase: spaceyLowercase.toUpperCase(),
 			spaceyCapitalized: spaceyLowercase.split(' ').map((word) =>
 				word.charAt(0).toUpperCase() + word.substring(1)
 			).join(' '),
-		});
+		} satisfies CamelCaseNameTransforms);
 	}
 }
 Object.freeze(JsUtils);

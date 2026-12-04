@@ -19,8 +19,7 @@ export namespace Ngrams {
 			return Lang.BuildUtils.WORD_FOR_WORD(Ngram2Dict);
 		}
 	}
-	Ngram2 as Lang.ClassIf;
-	Object.freeze(Ngram2);
+	Object.freeze(Ngram2 satisfies Lang.ClassIf);
 	Object.freeze(Ngram2.prototype);
 
 	/**
@@ -34,8 +33,7 @@ export namespace Ngrams {
 			return Lang.BuildUtils.WORD_FOR_WORD(Ngram3Dict);
 		}
 	}
-	Ngram3 as Lang.ClassIf;
-	Object.freeze(Ngram3);
+	Object.freeze(Ngram3 satisfies Lang.ClassIf);
 	Object.freeze(Ngram3.prototype);
 }
 Object.freeze(Ngrams);

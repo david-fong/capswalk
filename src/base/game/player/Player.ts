@@ -150,12 +150,11 @@ export namespace Player {
 	export type UserInfo = _Player.UserInfo;
 
 	/** @enum */
-	export type MoveType = keyof typeof MoveType;
+	export type MoveType = TU.EnumValues<typeof MoveType>;
 	export const MoveType = Object.freeze(<const>{
 		NORMAL: "NORMAL",
 		BOOST:  "BOOST",
 	});
-	MoveType as { [ key in MoveType ]: key };
 
 	/** */
 	export type Changes = {

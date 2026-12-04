@@ -17,8 +17,7 @@ export namespace Numpad {
 			return dict;
 		}
 	}
-	Numpad as Lang.ClassIf;
-	Object.freeze(Numpad);
+	Object.freeze(Numpad satisfies Lang.ClassIf);
 	Object.freeze(Numpad.prototype);
 }
 Object.freeze(Numpad);

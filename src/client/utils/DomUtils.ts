@@ -9,8 +9,7 @@ export namespace DomUtils {
 		behavior: "smooth",
 		block:    "center",
 		inline:   "center",
-	});
-	SCROLL_INTO_CENTER as ScrollIntoViewOptions;
+	} satisfies ScrollIntoViewOptions);
 
 	/** A non-user-facing markup utility. */
 	export function prependComment(node: HTMLElement, commentStr: string): void {

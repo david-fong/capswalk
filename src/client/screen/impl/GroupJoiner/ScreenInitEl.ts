@@ -94,23 +94,23 @@ export abstract class _GroupJoinerScreenInitEl extends BaseScreen<SID> {
 		type InArgs = Partial<HTMLInputElement>;
 		// @ts-expect-error : RO=
 		this.in = Object.freeze({
-			"serverUrl": Object.assign(_mkInput("Server URL", style["server-url"]), <InArgs>{
+			"serverUrl": Object.assign(_mkInput("Server URL", style["server-url"]), {
 				type: "url",
 				maxLength: 128,
 				autocomplete: "on",
 				required: true,
-			}),
-			"groupName": Object.assign(_mkInput("Group Name", style["group-name"]), <InArgs>{
+			} satisfies InArgs),
+			"groupName": Object.assign(_mkInput("Group Name", style["group-name"]), {
 				pattern: Group.Name.REGEXP.source,
 				minLength: 1,
 				maxLength: Group.Name.MaxLength,
 				autocomplete: "on",
 				required: true,
-			}),
-			"passphrase": Object.assign(_mkInput("Group Passphrase", style["passphrase"]), <InArgs>{
+			} satisfies InArgs),
+			"passphrase": Object.assign(_mkInput("Group Passphrase", style["passphrase"]), {
 				pattern: Group.Passphrase.REGEXP.source,
 				maxLength: Group.Passphrase.MaxLength,
-			}),
+			} satisfies InArgs),
 		});
 		this.in.groupName.setAttribute("list", OmHooks.ID.CURRENT_HOST_GROUPS);
 

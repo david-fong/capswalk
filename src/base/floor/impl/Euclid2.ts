@@ -123,11 +123,11 @@ export namespace WrappedEuclid2 {
 
 		public static ambiguityThreshold = 24;
 
-		public static sizeLimits: AbstractGrid.DimensionBounds<S> = JsUtils.deepFreeze({
+		public static sizeLimits = JsUtils.deepFreeze({
 			height: { min: 5, max: 51 },
 			width:  { min: 5, max: 51 },
 			_render: undefined,
-		});
+		} satisfies AbstractGrid.DimensionBounds<S>);
 
 		private readonly _grid: SealedArray<Tile>;
 		readonly #occ: Uint8Array;

@@ -137,10 +137,8 @@ export abstract class GameManager<
 		const scoreInfo = this.scoreInfo.entries[author.playerId]!;
 		scoreInfo.moveCounts[req.moveType] += 1;
 
-		// Set response fields according to spec in `PlayerMovementEvent`:
-		this.commitStateChange(<StateChange.Res.Accepted>{
+		this.commitStateChange({
 			author: req.author,
-			moveType: req.moveType,
 			players: {
 				[author.playerId]: {
 					boosts: authorNewBoosts,
@@ -150,7 +148,7 @@ export abstract class GameManager<
 			tiles: {
 				[req.moveDest]: this.dryRunShuffleLangCspAt(req.moveDest),
 			},
-		}, authorSock);
+		} satisfies StateChange.Res.Accepted, authorSock);
 	}
 }
 export namespace GameManager {
@@ -162,10 +160,10 @@ export namespace GameManager {
 		//#region
 		const bad: string[] = [];
 		type Key = keyof Game.CtorArgs.UnFin;
-		const requiredFields = Object.freeze(<{[K in Key]: any}>{
+		const requiredFields = Object.freeze({
 			coordSys: 0, gridDimensions: 0,
 			langId: 0, langWeightExaggeration: 0, players: 0,
-		});
+		} satisfies {[K in Key]: unknown});
 		const missingFields: Key[] = [];
 		for (const fieldName in requiredFields) {
 			const field = args[fieldName as Key];

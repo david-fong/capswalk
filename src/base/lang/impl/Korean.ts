@@ -48,8 +48,7 @@ export namespace Korean {
 			});
 		}
 	}
-	Dubeolsik as Lang.ClassIf;
-	Object.freeze(Dubeolsik);
+	Object.freeze(Dubeolsik satisfies Lang.ClassIf);
 	Object.freeze(Dubeolsik.prototype);
 
 
@@ -110,8 +109,7 @@ export namespace Korean {
 			});
 		}
 	}
-	Sebeolsik as Lang.ClassIf;
-	Object.freeze(Sebeolsik);
+	Object.freeze(Sebeolsik satisfies Lang.ClassIf);
 	Object.freeze(Sebeolsik.prototype);
 
 
@@ -132,8 +130,7 @@ export namespace Korean {
 			});
 		}
 	}
-	Romanization as Lang.ClassIf;
-	Object.freeze(Romanization);
+	Object.freeze(Romanization satisfies Lang.ClassIf);
 	Object.freeze(Romanization.prototype);
 
 
@@ -143,6 +140,7 @@ export namespace Korean {
 		value: string; // not used. for readability.
 		atoms: string; // used for keyboard mapping.
 		roman: string;
+		freq: number;
 	}>;
 
 	/**
@@ -205,8 +203,7 @@ export namespace Korean {
 		{ value: "ㅌ", atoms: "ㅌ",   roman: "t" , freq: 0.228492 },
 		{ value: "ㅍ", atoms: "ㅍ",   roman: "p" , freq: 0.212015 },
 		{ value: "ㅎ", atoms: "ㅎ",   roman: "h" , freq: 1.360725 },
-	]);
-	INITIALS as readonly JamoDesc[]; // type-check
+	] satisfies readonly JamoDesc[]);
 
 	/**
 	 * # Medial Jamo (Jungseong)
@@ -233,8 +230,7 @@ export namespace Korean {
 		{ value: "ㅡ", atoms: "ㅡ",   roman: "eu" , freq: 2.727101 },
 		{ value: "ㅢ", atoms: "ㅡㅣ", roman: "ui" , freq: 0.425688 },
 		{ value: "ㅣ", atoms: "ㅣ",   roman: "i"  , freq: 3.208973 },
-	]);
-	MEDIALS as readonly JamoDesc[]; // type-check
+	] satisfies readonly JamoDesc[]);
 
 	/**
 	 * # Final Jamo (Jongseong)
@@ -268,7 +264,6 @@ export namespace Korean {
 		{ value: "ㅌ", atoms: "ㅌ",   roman: "t" , freq: 0.068318 },
 		{ value: "ㅍ", atoms: "ㅍ",   roman: "p" , freq: 0.045664 },
 		{ value: "ㅎ", atoms: "ㅎ",   roman: "t" , freq: 0.002595 },
-	]);
-	FINALS as readonly JamoDesc[]; // type-check
+	] satisfies readonly JamoDesc[]);
 }
 Object.freeze(Korean);

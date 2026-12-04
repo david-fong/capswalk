@@ -167,13 +167,13 @@ export namespace Chaser {
 		wanderingAimlessness: number;
 	};
 	export namespace Behaviour {
-		export const DEFAULT: Readonly<Behaviour> = Object.freeze({
+		export const DEFAULT = Object.freeze({
 			fearDistance: 5,
 			bloodThirstDistance: 7,
 			healthReserve: 3.0,
 			keyPressesPerSecond: 1.8,
 			wanderingAimlessness: 0.2,
-		});
+		} satisfies Behaviour);
 	}
 }
 // @ts-expect-error : RO=

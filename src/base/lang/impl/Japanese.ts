@@ -36,8 +36,7 @@ export namespace Japanese {
 			return Hiragana.INITIALIZER;
 		}
 	}
-	Hiragana as Lang.ClassIf;
-	Object.freeze(Hiragana);
+	Object.freeze(Hiragana satisfies Lang.ClassIf);
 	Object.freeze(Hiragana.prototype);
 
 
@@ -61,8 +60,7 @@ export namespace Japanese {
 			return Katakana.INITIALIZER;
 		}
 	}
-	Katakana as Lang.ClassIf;
-	Object.freeze(Katakana);
+	Object.freeze(Katakana satisfies Lang.ClassIf);
 	Object.freeze(Katakana.prototype);
 }
 Object.freeze(Japanese);

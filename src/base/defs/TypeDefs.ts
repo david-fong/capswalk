@@ -10,14 +10,11 @@ export namespace Player {
 	 * Each implementation of the {@link RobotPlayer} class must
 	 * have an entry here.
 	 */
-	export type Family = keyof typeof Family;
+	export type Family = TU.EnumValues<typeof Family>;
 	export const Family = Object.freeze(<const>{
 		Human:  "Human",
 		Chaser: "Chaser",
 	});
-	Family as {
-		[ key in Family ]: key;
-	};
 
 	/** See the main documentation in game/player/Player. */
 	export type Id = number;

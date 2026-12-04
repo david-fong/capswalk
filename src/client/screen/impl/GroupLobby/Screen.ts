@@ -240,7 +240,7 @@ export namespace GroupLobbyScreen {
 		}
 		public set avatar(newAvatar: Player.Avatar) {
 			this.#avatar = newAvatar;
-			this.el.avatar; // TODO.impl set the avatar image.
+			// TODO.impl set the avatar image in this.el.avatar.
 		}
 	}
 }

@@ -4,8 +4,7 @@ import type { Lang } from ":defs/TypeDefs";
 const REMAP = Object.freeze(<const>{
 	IDENT: (input: string): string => input,
 	LOWER: (input: string): string => input.toLowerCase(),
-});
-REMAP as Readonly<Record<string, {(input: string): string}>>;
+} satisfies Readonly<Record<string, {(input: string): string}>>);
 
 
 /** */

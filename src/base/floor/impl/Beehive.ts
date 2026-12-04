@@ -108,11 +108,11 @@ export namespace Beehive {
 
 		public static ambiguityThreshold = 18;
 
-		public static sizeLimits: AbstractGrid.DimensionBounds<S> = JsUtils.deepFreeze({
+		public static sizeLimits = JsUtils.deepFreeze({
 			dash:    { min: 10, max: 50 },
 			bslash:  { min: 10, max: 50 },
 			fslash:  { min: 10, max: 50 },
-		});
+		} satisfies AbstractGrid.DimensionBounds<S>);
 
 		/**
 		 */

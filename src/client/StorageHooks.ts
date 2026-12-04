@@ -34,11 +34,11 @@ export namespace StorageHooks {
 	});
 
 	export function getLastUserInfo(): Player.UserInfo {
-		return Object.freeze(<Player.UserInfo>{
+		return Object.freeze({
 			username: Local.username,
 			teamId: 0,
 			avatar: Local.avatar ?? Player.Avatar.GET_RANDOM()
-		});
+		} satisfies Player.UserInfo);
 	}
 
 	/** */

@@ -202,13 +202,13 @@ export namespace _PlayScreenInitEl {
 
 		grid.appendChild(scrollOuter);
 		base.appendChild(grid);
-		return Object.freeze(<ReturnType<typeof _PlayScreenInitEl.createGridWrapper>>{
+		return Object.freeze({
 			top: base,
 			grid,
 			intersectionRoot: scrollOuter,
 			implHost: scrollOuter,
 			pauseOl: pauseOl,
-		});
+		} satisfies ReturnType<typeof _PlayScreenInitEl.createGridWrapper>);
 	}
 }
 JsUtils.instNoEnum(_PlayScreenInitEl, "createGridWrapper");

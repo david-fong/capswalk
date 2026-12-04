@@ -14,7 +14,6 @@
 
 ### Things I feel like doing
 
-1. upgrade to 4.9 and try using the satisfies operator https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html
 1. Implement `VisibleGrid` rendering of player positions.
     - Implement screen scrolling option.
 1. Add operator player action to "speak", which will cause the player to be highlighted until they stop speaking. Add some time-delay hysterisis for when stopping-of-speaking is counted.

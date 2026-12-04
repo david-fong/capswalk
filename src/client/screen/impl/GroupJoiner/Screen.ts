@@ -182,10 +182,10 @@ export class GroupJoinerScreen extends _GroupJoinerScreenInitEl {
 				this.#isHost = true;
 				this.ws.send(JSON.stringify([
 					JoinerEv.Create.NAME,
-					Object.freeze(<JoinerEv.Create.Req>{
+					Object.freeze({
 						groupName: this.in.groupName.value,
 						passphrase: this.in.passphrase.value,
-					}),
+					} satisfies JoinerEv.Create.Req),
 				]));
 			}
 		};
@@ -196,11 +196,11 @@ export class GroupJoinerScreen extends _GroupJoinerScreenInitEl {
 
 	/** */
 	private _attemptToJoinExistingGroup(): void {
-		this.ws.send(JSON.stringify([JoinerEv.TryJoin.NAME, <JoinerEv.TryJoin.Req>{
+		this.ws.send(JSON.stringify([JoinerEv.TryJoin.NAME, {
 			groupName: this.in.groupName.value,
 			passphrase: this.in.passphrase.value,
 			userInfo: StorageHooks.getLastUserInfo(),
-		}]));
+		} satisfies JoinerEv.TryJoin.Req]));
 	}
 }
 export namespace GroupJoinerScreen {

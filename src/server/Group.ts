@@ -70,9 +70,9 @@ export class Group extends _Group {
 				return;
 			}
 			this.sockets.delete(ev.target);
-			const data = JSON.stringify([GroupEv.UserInfo.NAME, <GroupEv.UserInfo.Res>{
+			const data = JSON.stringify([GroupEv.UserInfo.NAME, {
 				[SOCKET_ID(ev.target)]: null,
-			}]);
+			} satisfies GroupEv.UserInfo.Res]);
 			this.sockets.forEach((u,s) => { if (s.readyState === s.OPEN) { s.send(data); }});
 		};
 	}
@@ -92,7 +92,7 @@ export class Group extends _Group {
 			{
 				// Notify all other clients in this group of the new player:
 				// NOTE: broadcast modifier not used since socket is not yet in this.sockets.
-				const data = JSON.stringify([EVENT_NAME, <Res>{[SOCKET_ID(ws)]: userInfo}]);
+				const data = JSON.stringify([EVENT_NAME, {[SOCKET_ID(ws)]: userInfo} satisfies Res]);
 				this.sockets.forEach((u,s) => { if (s.readyState === s.OPEN) { s.send(data); }});
 			}
 			// Notify the new player of all other players:
@@ -139,9 +139,9 @@ export class Group extends _Group {
 			return;
 		}
 		this.sockets.set(ws, req);
-		const data = JSON.stringify([GroupEv.UserInfo.NAME, <GroupEv.UserInfo.Res>{
+		const data = JSON.stringify([GroupEv.UserInfo.NAME, {
 			[SOCKET_ID(ws)]: req,
-		}]);
+		} satisfies GroupEv.UserInfo.Res]);
 		this.sockets.forEach((u,s) => { if (s.readyState === s.OPEN) { s.send(data); }});
 	}
 
@@ -187,13 +187,13 @@ export class Group extends _Group {
 			...ctorArgs.players,
 			...Array.from(this.sockets.keys(), (ws) => {
 				const userInfo = this.sockets.get(ws)!;
-				return Object.freeze(<Player._CtorArgs["Human"]>{
+				return Object.freeze({
 					socket:   ws,
 					familyId: "Human",
 					username: userInfo.username,
 					teamId:   userInfo.teamId,
 					avatar:   userInfo.avatar,
-				});
+				} satisfies Player.CtorArgs.UnFin);
 			}),
 		].freeze();
 		this.#currentGame = new ServerGame({

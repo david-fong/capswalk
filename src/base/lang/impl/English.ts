@@ -19,8 +19,7 @@ export namespace English {
 			return Lang.BuildUtils.WORD_FOR_WORD(LETTER_FREQUENCY);
 		}
 	}
-	Lowercase as Lang.ClassIf;
-	Object.freeze(Lowercase);
+	Object.freeze(Lowercase satisfies Lang.ClassIf);
 	Object.freeze(Lowercase.prototype);
 
 
@@ -50,8 +49,7 @@ export namespace English {
 			return initializer;
 		}
 	}
-	MixedCase as Lang.ClassIf;
-	Object.freeze(MixedCase);
+	Object.freeze(MixedCase satisfies Lang.ClassIf);
 	Object.freeze(MixedCase.prototype);
 
 
@@ -72,8 +70,7 @@ export namespace English {
 				);
 			}
 		}
-		Encode as Lang.ClassIf;
-		Object.freeze(Encode);
+		Object.freeze(Encode satisfies Lang.ClassIf);
 		Object.freeze(Encode.prototype);
 
 		const NUMPAD = [3,3,3,3,3,4,3,4]
@@ -143,8 +140,7 @@ export namespace English {
 				return dict;
 			}
 		}
-		Encode as Lang.ClassIf;
-		Object.freeze(Encode);
+		Object.freeze(Encode satisfies Lang.ClassIf);
 		Object.freeze(Encode.prototype);
 
 
@@ -164,8 +160,7 @@ export namespace English {
 				return dict;
 			}
 		}
-		Decode as Lang.ClassIf;
-		Object.freeze(Decode);
+		Object.freeze(Decode satisfies Lang.ClassIf);
 		Object.freeze(Decode.prototype);
 
 		// Also see https://en.wikipedia.org/wiki/Prosigns_for_Morse_code

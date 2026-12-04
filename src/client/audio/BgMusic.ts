@@ -91,7 +91,7 @@ export async function MkBgMusic(trackId: BgMusic.TrackDesc["id"]): Promise<BgMus
 			context.suspend();
 		},
 		setLevel: function setLevel(level: number): void {
-			layerFaders; // TODO.impl
+			// TODO.impl set the level using layerFaders.
 		},
 	});
 }
