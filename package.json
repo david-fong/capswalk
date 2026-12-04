@@ -15,6 +15,13 @@
   "sideEffects": [
     "*.css"
   ],
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.26.0",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "devinit": "bash scripts/devinit.sh",

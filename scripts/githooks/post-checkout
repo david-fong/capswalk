@@ -12,4 +12,5 @@ check_run() {
 
 # Example usage
 # In this example it's used to run `npm install` if package.json changed and `bower install` if `bower.json` changed.
-check_run package.json "pnpm install --frozen-lockfile" # TODO.build make this use npm for pre-pnpm commits.
+# TODO.build this fails on commits whose lockfile pnpm 12 can't read: pre-pnpm ones, and lockfile versions before v9.
+check_run package.json "pnpm install --frozen-lockfile"

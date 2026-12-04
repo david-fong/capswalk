@@ -1,0 +1,6 @@
+# pnpm settings for the bundler's separate install (see scripts/devinit.sh).
+# https://pnpm.io/settings
+
+# Allow/deny deps' install scripts.
+allowBuilds:
+  esbuild: true # postinstall verifies the platform-specific binary

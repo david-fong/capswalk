@@ -1,5 +1,5 @@
 #!/bin/bash
-# This script is run as the npm postinstall lifecycle script.
+# Run once after cloning and `pnpm install`, via `pnpm run devinit` (see dev-guide.md).
 #set -e
 
 declare -r root="$(dirname "${BASH_SOURCE[0]}")/.."
