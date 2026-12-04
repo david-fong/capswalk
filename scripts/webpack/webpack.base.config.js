@@ -16,6 +16,13 @@ export const PROJECT_ROOT = (() => { const R = path.resolve(import.meta.dirname,
 
 export const GAME_SERVERS = gameServers;
 
+/**
+ * The JavaScript version the client's code is converted down to. Browsers
+ * that support it: see MDN's browser compatibility data. Keep the `lib` and
+ * `target` in tsconfig-template.json, src/base and src/client at or below it.
+ */
+export const CLIENT_ES_TARGET = "es2022";
+
 /** @type {() => readonly Readonly<webpack.WebpackPluginInstance>[]} */
 export const BASE_PLUGINS = () => Object.freeze([
 	new webpack.DefinePlugin({
@@ -46,10 +53,10 @@ export const MODULE_RULES = () => [{
 	exclude: [PROJECT_ROOT("node_modules/"), /\.d\.ts$/],
 	use: {
 		loader: "esbuild-loader",
-		options: { target: "es2017" },
+		options: { target: CLIENT_ES_TARGET },
 		/* loader: "swc-loader",
 		options: { jsc: {
-			target: "es2017",
+			target: CLIENT_ES_TARGET,
 			//externalHelpers: true,
 			parser: { syntax: "typescript", dynamicImport: true },
 		}}, */

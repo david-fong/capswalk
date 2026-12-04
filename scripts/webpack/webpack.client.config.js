@@ -6,6 +6,7 @@ import {
 	PROJECT_ROOT,
 	__BaseConfig,
 	GAME_SERVERS,
+	CLIENT_ES_TARGET,
 } from "./webpack.base.config.js";
 
 import HtmlPlugin from "html-webpack-plugin";
@@ -39,7 +40,7 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 {
 	/** @type {webpack.Configuration} */
 	const _assign = {
-		target: ["web", "es2017"],
+		target: ["web", CLIENT_ES_TARGET],
 		entry: {
 			"css-common": {
 				import: "./src/client/style/common.css",

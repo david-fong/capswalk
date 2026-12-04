@@ -2,8 +2,8 @@
 	"extends": "../tsconfig-childbase.json",
 	"compilerOptions": {
 		// "module": "CommonJS", // do not >:( WebPack will handle this.
-		"lib":   ["es2023"], // no dom.
-		"target": "es2023", // keep within what the root package.json's devEngines.runtime Node.js version supports (not checked). https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+		"lib":   ["es2025"], // no dom.
+		"target": "es2025", // keep within what the root package.json's devEngines.runtime Node.js version supports (not checked). https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
 		"types": ["my-type-utils", "node"],
 		"paths": {
 			":*":  ["../base/*"],

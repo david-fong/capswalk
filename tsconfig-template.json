@@ -10,9 +10,9 @@
 		"skipLibCheck": true, // time-saving measure.
 
 		// Language Settings:
-		"target": "es2017",
+		"target": "es2022", // at or below CLIENT_ES_TARGET in scripts/webpack/webpack.base.config.js
 		"module": "es2020",
-		"lib": [ "es2020" ],
+		"lib": [ "es2022" ], // likewise
 		//"experimentalDecorators": true,
 
 		// Emit Flags:
