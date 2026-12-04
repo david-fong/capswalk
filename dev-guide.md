@@ -5,7 +5,7 @@
 
 1. Clone from the git repo.
 1. When using VsCode, make sure to use the workspace version of TypeScript.
-1. Install the pnpm version in `devEngines` in `package.json`, then `pnpm install`.
+1. Install the Node.js and pnpm versions in `devEngines` in `package.json`, then `pnpm install`.
 1. `pnpm run devinit`.
 1. `pnpm build`.
 1. To test off the local filesystem (no online-game capabilities), open `file://<path-to-project-root>/dist/client/index.html`.

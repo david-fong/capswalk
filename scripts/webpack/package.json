@@ -8,6 +8,11 @@
       "name": "pnpm",
       "version": "^12.26.0",
       "onFail": "error"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.14.0",
+      "onFail": "error"
     }
   },
   "dependencies": {

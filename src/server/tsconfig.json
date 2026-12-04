@@ -3,7 +3,7 @@
 	"compilerOptions": {
 		// "module": "CommonJS", // do not >:( WebPack will handle this.
 		"lib":   ["es2023"], // no dom.
-		"target": "es2023", // for node 18. https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+		"target": "es2023", // keep within what the root package.json's devEngines.runtime Node.js version supports (not checked). https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
 		"types": ["my-type-utils", "node"],
 		"paths": {
 			"*":   ["./server/node_modules/*", "./node_modules/*", "../node_modules/*"],

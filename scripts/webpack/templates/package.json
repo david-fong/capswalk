@@ -10,8 +10,5 @@
   ],
   "scripts": {
     "start": "node --disable-proto=delete server/index.js"
-  },
-  "engines": {
-    "node": "18.x"
   }
 }

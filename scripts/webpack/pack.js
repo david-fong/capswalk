@@ -4,6 +4,14 @@ const fs = require("fs");
 const path = require("path");
 const webpack = require("webpack");
 
+const { NODE_MAJOR, checkNodeVersionRefs } = require("./node-version");
+{
+	const problems = checkNodeVersionRefs();
+	if (problems.length) {
+		console.error(["Node.js versions disagree:", ...problems].join("\n  "));
+		process.exit(1);
+	}
+}
 const configs = require("./webpack.config");
 
 const PRODUCTION_MODE = (process.env.NODE_ENV === "production");
@@ -55,6 +63,7 @@ if (PRODUCTION_MODE) {
 	const distPkg = require("./templates/package.json");
 	const pkg = distPkg;
 	(srcPkgKeys).forEach((key) => { pkg[key] = srcPkg[key]; });
+	pkg.engines = { node: `${NODE_MAJOR}.x` };
 	//pkg["repository"] += "/tree/dist"; // Point to the dist branch.
 	for (let [name, at] of Object.entries(pkg.dependencies)) {
 		if (/^[\^~]$/.test(at[0])) {

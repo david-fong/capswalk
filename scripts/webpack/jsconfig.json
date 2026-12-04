@@ -17,5 +17,6 @@
 		"webpack.client.config.js",
 		"webpack.config.js",
 		"pack.js",
+		"node-version.js",
 	],
 }

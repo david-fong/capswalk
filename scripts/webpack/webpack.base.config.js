@@ -2,6 +2,7 @@
 const path = require("path");
 const webpack = require("webpack");
 const nodeExternals = require("webpack-node-externals");
+const { NODE_MAJOR } = require("./node-version");
 /** @typedef {<T, K extends keyof T>() => T & Pick<Required<T>, K>} Require */
 /** @typedef {webpack.Configuration & Pick<Required<webpack.Configuration>, "entry" | "plugins" | "resolve" | "output">} BaseConfig */
 
@@ -119,7 +120,11 @@ exports.__BaseConfig = (distSubFolder) => ({
  */
 exports.__applyCommonNodeConfigSettings = (config) => {
 	config.externals = [nodeExternals()];
-	config.target = "node18";
+	config.target = `node${NODE_MAJOR}`;
+	// Node.js runs newer syntax than the browsers the client targets.
+	const esbuildRule = config.module.rules.find((rule) => rule.use?.loader === "esbuild-loader");
+	if (!esbuildRule) { throw new Error("Couldn't find the esbuild-loader rule to set the server's target."); }
+	esbuildRule.use.options.target = config.target;
 	config.node = {
 		__filename: false,
 		__dirname: false,
