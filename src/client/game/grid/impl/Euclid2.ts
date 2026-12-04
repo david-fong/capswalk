@@ -59,7 +59,7 @@ function _mkMirroredChars(iac: IAC.Bare, dim: System.Grid.Dimensions): readonly 
 }
 
 /** */
-function __mkPlayer(desc: Player.UserInfo): SVGGElement {
+function _mkPlayer(desc: Player.UserInfo): SVGGElement {
 	const player = DomUtils.svg("g"); setAttrs(player, {
 		height: 1, width: 1, viewBox: "0,0,1,1",
 	}); {
@@ -97,7 +97,7 @@ function _mkMirroredPlayers(dim: System.Grid.Dimensions, desc: Player.UserInfo):
 	const copies = DomUtils.svg("g", [style["player"]]);
 	if (StorageHooks.Local.moreAnimations) { copies.classList.add(style["animated-entity"]); }
 	_offsetUnits.forEach((ou) => {
-		const p = __mkPlayer(desc);
+		const p = _mkPlayer(desc);
 		p.setAttribute("transform", `translate(${ou[0]*dim.width} ${ou[1]*dim.height})`);
 		copies.appendChild(p);
 	});
@@ -112,9 +112,11 @@ function _mkSpotlight(dim: System.Grid.Dimensions): Readonly<{ defs: SVGDefsElem
 		const gradient = DomUtils.svg("radialGradient");
 		gradient.id = ID.spotlightGradient;
 		gradient.append(...[{ o:10, a:"F" }, { o:40, a:"6" }, { o:70, a:"1" }, { o:100, a:"0" }].map((desc) => {
+			/* eslint-disable @typescript-eslint/naming-convention -- keys are SVG attribute names */
 			const stop = DomUtils.svg("stop"); setAttrs(stop, {
 				offset:`${desc.o}%`, "stop-color":`#000${desc.a}`,
 			});
+			/* eslint-enable @typescript-eslint/naming-convention */
 			return stop;
 		}));
 		defs.appendChild(gradient);
@@ -153,7 +155,7 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 	private readonly spotlight: SVGGElement;
 	private readonly players: readonly SVGGElement[];
 	#focusedPlayerId = 0;
-	#chars: readonly (readonly SVGTextElement[])[];
+	readonly #chars: readonly (readonly SVGTextElement[])[];
 	private readonly moreAnimations = StorageHooks.Local.moreAnimations;
 
 	public constructor(desc: AbstractGrid.CtorArgs<S>) {

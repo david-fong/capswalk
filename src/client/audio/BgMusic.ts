@@ -35,7 +35,7 @@ export async function MkBgMusic(trackId: BgMusic.TrackDesc["id"]): Promise<BgMus
 			(err) => { console.error("Error decoding audio data: " + err); },
 		);
 	}).freeze())).freeze();
-	const _bigBufferNumChannels = _abs.reduce((sum, ab) => sum += ab.numberOfChannels, 0);
+	const _bigBufferNumChannels = _abs.reduce((sum, ab) => sum + ab.numberOfChannels, 0);
 	const _bigBuffer = context.createBuffer(
 		_bigBufferNumChannels,
 		desc.bufferLength,

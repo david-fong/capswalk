@@ -10,11 +10,11 @@ export namespace Player {
 	 * Each implementation of the {@link RobotPlayer} class must
 	 * have an entry here.
 	 */
-	export type Family = TU.EnumValues<typeof Family>;
 	export const Family = Object.freeze(<const>{
 		Human:  "Human",
 		Chaser: "Chaser",
 	});
+	export type Family = TU.EnumValues<typeof Family>;
 
 	/** See the main documentation in game/player/Player. */
 	export type Id = number;

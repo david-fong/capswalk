@@ -40,10 +40,10 @@ export namespace JsUtils {
 		});
 	}
 
-	export const instNoEnum  = _configProp.bind(null, NO_ENUM) as _configProp;
-	export const propNoWrite = _configProp.bind(null, NO_WRITE) as _configProp;
+	export const instNoEnum  = _configProp.bind(null, NO_ENUM) as _ConfigProp;
+	export const propNoWrite = _configProp.bind(null, NO_WRITE) as _ConfigProp;
 
-	type _configProp = <T>(inst: T, ...propNames: readonly (keyof T & string)[] | readonly string[]) => void;
+	type _ConfigProp = <T>(inst: T, ...propNames: readonly (keyof T & string)[] | readonly string[]) => void;
 	function _configProp<T>(
 		descriptor: PropertyDescriptor,
 		inst: T, ...propNames: readonly string[]

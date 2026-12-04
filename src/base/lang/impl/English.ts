@@ -101,10 +101,12 @@ export namespace English {
 	}`));
 	export const LETTER_FREQUENCY_EXT = Object.freeze(Object.assign(
 		(() => {
+			/* eslint-disable @typescript-eslint/naming-convention -- keys are characters */
 			const freq: Record<string, number> = {
 				".": 65.3, ",": 61.3, "\"": 26.7, "'": 24.3, "-": 15.3,
 				"?": 5.6, ":": 3.4, "!": 3.3, ";": 3.2,
 			};
+			/* eslint-enable @typescript-eslint/naming-convention */
 			for (let i = 0; i < 10; i++) {
 				freq[i.toString()] = 10; // TODO.learn what's a good value to use here?
 			}

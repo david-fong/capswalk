@@ -12,8 +12,8 @@ export class SettingsScreen extends BaseScreen<BaseScreen.Id.SETTINGS> {
 			/* webpackChunkName: "colour-schemes" */
 			/* webpackMode: "lazy-once" */
 			`../../../colours/schemes/${void 0}.css`
-		).catch((e) => {
-			void e; // yeet!
+		).catch(() => {
+			// yeet!
 		});
 		this.baseElem.classList.add(style["this"]);
 		this.baseElem.appendChild(this.nav.prev);

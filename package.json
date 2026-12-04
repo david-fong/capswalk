@@ -42,14 +42,15 @@
     "ws": "^8.14.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/koa": "^2.13.9",
     "@types/koa-static": "^4.0.2",
     "@types/node": "^26.6.11",
     "@types/ws": "^8.5.6",
-    "@typescript-eslint/eslint-plugin": "^5.62.0",
-    "@typescript-eslint/parser": "^5.62.0",
-    "eslint": "^8.51.0",
+    "eslint": "^10.16.0",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
     "typescript-plugin-css-modules": "^5.0.1"
   }
 }

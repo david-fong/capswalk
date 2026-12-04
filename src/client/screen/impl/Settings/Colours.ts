@@ -26,7 +26,7 @@ export class ColourPickOne extends _PickOne<O> {
 	}
 
 	public override _onHoverOpt(opt: O): void {
-
+		// no-op
 	}
 
 	public override _onSelectOpt(opt: O): void {

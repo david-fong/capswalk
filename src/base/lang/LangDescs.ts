@@ -8,6 +8,7 @@ const REMAP = Object.freeze(<const>{
 
 
 /** */
+/* eslint-disable @typescript-eslint/naming-convention -- keys are language IDs */
 export const LangDescs: Record<string, Lang.Desc> = {
 	"engl-low": {
 		id: undefined!,
@@ -124,6 +125,7 @@ export const LangDescs: Record<string, Lang.Desc> = {
 		blurb: "",
 	},
 };
+/* eslint-enable @typescript-eslint/naming-convention */
 Object.entries(LangDescs).freeze().forEach(([id,desc]) => {
 	// @ts-expect-error : RO=
 	desc.id = id;

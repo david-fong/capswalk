@@ -7,6 +7,7 @@
  * augmentation (see Platform.d.ts in src/{client,server}), so code there sees
  * the real types and is checked against them.
  */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- empty on purpose: each platform fills it in (see above)
 export interface PlatformTypes {}
 type Get<K extends string> = PlatformTypes extends { readonly [_ in K]: infer T } ? T : unknown;
 

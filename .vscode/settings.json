@@ -8,7 +8,7 @@
 
         // things that I might like to toggle:
         "**/*tsconfig*.json": true,
-        "{**/.eslintrc.*,.eslintignore}": true,
+        "eslint.config.js": true,
         "dist/**/*.map": true,
         "node_modules/": true,
     },
@@ -17,11 +17,10 @@
         "**/*.code-search": true,
 
         "**/*tsconfig*.json": false,
-        "{**/.eslintrc.*,.eslintignore}": false,
+        "eslint.config.js": false,
     },
     "files.associations": {
         "**/dist/{client,server}/**/*.js": "text", // Loads bundled js much faster.
-        ".eslintignore": "ignore",
     },
     "json.schemas": [
         {

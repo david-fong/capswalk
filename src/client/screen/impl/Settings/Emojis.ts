@@ -18,7 +18,7 @@ export class EmojiSetPickOne extends _PickOne<O> {
 	}
 
 	public override _onHoverOpt(opt: O): void {
-		void opt;
+		// no-op
 	}
 
 	public override _onSelectOpt(opt: O): void {

@@ -65,7 +65,7 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 				gridClassLookup: GetGridImpl,
 				ClientPlayer: undefined,
 				RobotPlayer: GetRobotImpl,
-				onGameBecomeOver: () => {},
+				onGameBecomeOver: () => { /* no-op */ },
 			},
 			desc: (() => {
 				Player.CtorArgs.finalize(args.gameDesc); // <- mutation

@@ -137,8 +137,10 @@ export namespace _SetupScreen {
 			this.selectOpt(this.options[0]!);
 		}
 		public override _onHoverOpt(opt: LangPickOne.Option): void {
+			// no-op
 		}
 		public override _onSelectOpt(opt: LangPickOne.Option): void {
+			// no-op
 		}
 	}
 	export namespace LangPickOne {

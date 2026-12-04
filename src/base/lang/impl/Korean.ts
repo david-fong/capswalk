@@ -25,6 +25,7 @@ export namespace Korean {
 	 * https://www.branah.com/korean
 	 */
 	export class Dubeolsik extends Lang {
+		/* eslint-disable @typescript-eslint/naming-convention -- keys are characters */
 		private static readonly DUB_KEYBOARD = Object.freeze(<const>{
 			"": "",
 			"ㅂ": "q", "ㅈ": "w", "ㄷ": "e", "ㄱ": "r", "ㅅ": "t",
@@ -36,6 +37,7 @@ export namespace Korean {
 			"ㅃ": "Q", "ㅉ": "W", "ㄸ": "E", "ㄲ": "R", "ㅆ": "T",
 			"ㅒ": "O", "ㅖ": "P",
 		});
+		/* eslint-enable @typescript-eslint/naming-convention */
 
 		public constructor(weightScaling: number) {
 			super("kore-dub", weightScaling);
@@ -62,6 +64,7 @@ export namespace Korean {
 	 * https://www.branah.com/sebeolsik
 	 */
 	export class Sebeolsik extends Lang {
+		/* eslint-disable @typescript-eslint/naming-convention -- keys are characters */
 		private static readonly SEB_KEYBOARD = Object.freeze(<const>{
 			// Finals and consonant clusters are found on the left.
 			FINALS: {
@@ -97,6 +100,7 @@ export namespace Korean {
 				"ㄸ": "uu", "ㅃ": ";;", "ㅆ": "nn", "ㅉ": "l",
 			},
 		});
+		/* eslint-enable @typescript-eslint/naming-convention */
 
 		public constructor(weightScaling: number) {
 			super("kore-sub", weightScaling);

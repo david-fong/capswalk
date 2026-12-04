@@ -22,7 +22,7 @@ export async function MicVolume(callback: (vol: number) => void): Promise<void> 
 			callback(freqData.reduce((sum, x) => sum + x) / freqData.length / 255);
 		}, 1000.0 / SAMPLE_RATE);
 		context.resume();
-	} catch (e) {
-		void e; // yeet
+	} catch {
+		// yeet
 	}
 }

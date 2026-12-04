@@ -157,6 +157,7 @@ export abstract class BaseScreen<SID extends BaseScreen.Id> {
 		navDir: BaseScreen.NavDir,
 		args: BaseScreen.EntranceArgs[SID],
 	): Promise<void> {
+		// no-op
 	}
 
 	/**

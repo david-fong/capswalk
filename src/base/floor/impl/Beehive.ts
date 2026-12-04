@@ -137,7 +137,7 @@ export namespace Beehive {
 		}
 
 		public override moveEntity(entityId: Player.Id, from: Coord, to: Coord): void {
-
+			// TODO.impl
 		}
 
 		public override forEach(consumer: (tile: Tile, index: number) => void): void {

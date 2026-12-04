@@ -84,7 +84,7 @@ export namespace DomUtils {
 		domProps?: Readonly<Partial<HTMLElementTagNameMap[K]>>,
 	): HTMLElementTagNameMap[K] {
 		const el = document.createElement(tagName);
-		try { Object.seal(el); } catch (e) { void e; }
+		try { Object.seal(el); } catch { /* no-op */ }
 		if (classNames?.length) {
 			el.classList.add(...classNames);
 		}

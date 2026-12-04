@@ -28,7 +28,6 @@ export class Player extends _Player implements _Player.UserInfo {
 
 	public get team(): Team        { return this.game.teams[this.teamId]!; }
 	public get coord(): Coord      { return this.#coord; }
-	public get boosts(): number    { return this.#boosts; }
 	public get isDowned(): boolean { return this.boosts < 0.0; } // TODO.design decouple from boost.
 
 	public isTeamedWith(other: Player): boolean {
@@ -59,7 +58,7 @@ export class Player extends _Player implements _Player.UserInfo {
 	}
 
 	/** @virtual */
-	public _onTeamsBootstrapped(): void { void 0; }
+	public _onTeamsBootstrapped(): void { /* no-op */ }
 
 	/** Must be called _after_ the grid has been reset. */
 	public reset(coord: Coord): void {
@@ -71,13 +70,13 @@ export class Player extends _Player implements _Player.UserInfo {
 	}
 
 	/** @virtual The default implementation does nothing. */
-	public onGamePlaying(): void { void 0; }
+	public onGamePlaying(): void { /* no-op */ }
 
 	/** @virtual The default implementation does nothing. */
-	public onGamePaused(): void { void 0; }
+	public onGamePaused(): void { /* no-op */ }
 
 	/** @virtual The default implementation does nothing. */
-	public onGameOver(): void { void 0; }
+	public onGameOver(): void { /* no-op */ }
 
 	/** @final */
 	protected makeMovementRequest(dest: Coord, type: Player.MoveType): void {
@@ -108,6 +107,7 @@ export class Player extends _Player implements _Player.UserInfo {
 		this.#coord = dest;
 	}
 
+	public get boosts(): number { return this.#boosts; }
 	public set boosts(newHealth: number) {
 		const oldIsDowned = this.isDowned;
 		this.#boosts = newHealth;
@@ -150,11 +150,11 @@ export namespace Player {
 	export type UserInfo = _Player.UserInfo;
 
 	/** @enum */
-	export type MoveType = TU.EnumValues<typeof MoveType>;
 	export const MoveType = Object.freeze(<const>{
 		NORMAL: "NORMAL",
 		BOOST:  "BOOST",
 	});
+	export type MoveType = TU.EnumValues<typeof MoveType>;
 
 	/** */
 	export type Changes = {

@@ -89,7 +89,7 @@ export class TopLevel {
 	 * For debugging purposes- especially in the browser console.
 	 * Not actually deprecated :P
 	 */
-	public get game() {
+	public get game(): _PlayScreen<any>["probeCurrentGame"] {
 		return (this.#allScreens.dict["play-offline"]).probeCurrentGame
 			?? (this.#allScreens.dict["play-online" ]).probeCurrentGame;
 	}

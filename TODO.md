@@ -41,6 +41,7 @@
 1. Spectator mode for online games? O\_o
 1. Add a WebPack HTML plugin instance for a [custom 404 page](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site).
 1. Consider [heroku config garbage collection](https://devcenter.heroku.com/articles/node-best-practices#avoid-garbage)
+1. Consider generating the ESLint `no-restricted-globals` list from TypeScript's `lib.dom.d.ts` (the `Window` members that are also globals), instead of keeping it by hand.
 
 ### Ideas
 
