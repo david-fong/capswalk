@@ -26,7 +26,10 @@ const WEB_MODULE_RULES = () => Object.freeze([{
 		loader: "css-loader", options: {
 			modules: {
 				auto: /\.m\.css$/,
-				localIdentName: MODE.dev ? "[local]_[hash:base64:3]" : "[hash:base64]"
+				localIdentName: MODE.dev ? "[local]_[hash:base64:3]" : "[hash:base64]",
+				// `import style from "./x.m.css"`, then `style["class-name"]`:
+				namedExport: false, // one default-exported object of class names,
+				exportLocalsConvention: "asIs", // keyed by the names as written.
 			},
 		},
 	}],
@@ -93,6 +96,10 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 	};
 	config.plugins.push(
 		new HtmlPlugin(htmlPluginOptions),
+		// Pinned to 5.0.0 in package.json: 5.0.1 and later rewrite the page with
+		// another HTML parser, which turns `=>` in the inline script into `=&gt;`
+		// (breaking the script and its hash) and `<!DOCTYPE html>` into `<!DOCTYPE >`.
+		// https://github.com/slackhq/csp-html-webpack-plugin/issues/126 (the project is archived).
 		new CspHtmlPlugin({
 			"default-src": ["'self'"],
 			"script-src":  ["'self'"],
