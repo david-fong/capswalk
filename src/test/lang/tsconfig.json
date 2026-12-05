@@ -1,5 +1,9 @@
 {
 	"extends": "../tsconfig-childbase.json",
+	"include": [
+		"**/*",
+		"../../node_modules/my-type-utils/ModNodePlatform.ts", // so `tsc -b` notices edits (it skips files found via node_modules)
+	],
 	"references": [
 		{ "path": "../../base/lang" },
 		{ "path": "../../base/lang/impl", },

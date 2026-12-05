@@ -12,5 +12,9 @@
 		{ "path": "../base/defs" },
 		{ "path": "../base/game" },
 	],
-	"include": ["**/*.ts", "**/*.json"]
+	"include": [
+		"**/*.ts",
+		"**/*.json",
+		"../node_modules/my-type-utils/ModBrowserPlatform.ts", // so `tsc -b` notices edits (it skips files found via node_modules)
+	],
 }

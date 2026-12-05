@@ -1,5 +1,6 @@
 // @ts-check
 // https://eslint.org/docs/latest/use/configure/configuration-files
+import { builtinModules } from "node:module";
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
@@ -72,6 +73,12 @@ export default defineConfig(
 			"no-useless-catch": "error",
 			"no-throw-literal": "error",
 			"yoda": ["error", "never", { exceptRange: true }],
+			"no-restricted-imports": ["error", {
+				// Import Node.js built-ins as `node:fs`, not `fs`.
+				paths: builtinModules
+					.filter((name) => !name.startsWith("node:") && !name.startsWith("_"))
+					.map((name) => ({ name, message: `Use "node:${name}".` })),
+			}],
 
 			"@stylistic/no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
 			"@stylistic/no-trailing-spaces": ["error", { ignoreComments: true }],

@@ -42,6 +42,7 @@
 1. Add a WebPack HTML plugin instance for a [custom 404 page](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site).
 1. Consider [heroku config garbage collection](https://devcenter.heroku.com/articles/node-best-practices#avoid-garbage)
 1. Consider generating the ESLint `no-restricted-globals` list from TypeScript's `lib.dom.d.ts` (the `Window` members that are also globals), instead of keeping it by hand.
+1. Try `content-visibility: auto` for hiding screens (Firefox supports it since version 125).
 1. Replace csp-html-webpack-plugin: its repository is archived (no code since 2021), and it's pinned to 5.0.0 because later versions break the inline script (see the comment in scripts/webpack/webpack.client.config.js). Look for a high-quality, well-maintained, trustworthy alternative, or hash the page's one inline script ourselves.
 
 ### Ideas
@@ -75,11 +76,12 @@
 
 ### Bleeding Edge Experiments / Things being waited for
 
-- Once firefox supports `content-visibility: auto;`, try using it for hiding screens.
 - Remove type assertions after `cloneNode` once [this gets resolved](https://github.com/microsoft/TypeScript/issues/283)
-- Try turning on `webpack.experiments.module`.
+- Move to TypeScript 7 (the Go port; 6.0 is the last JavaScript-based release) once typescript-eslint supports it (see its `typescript` peer dependency) and typescript-plugin-css-modules does too, or is replaced (its README points to css-modules-content-mapper for TypeScript 7.1+).
+- Try an ES-module server build (webpack's `output.module`, stable since webpack 5.111).
 - Turn on TypeScript experimental decorators?
   - After reading [the TC39 proposal docs](https://github.com/tc39/proposal-decorators#option-b-init-method-decorators) and seeing how much they differ from TypeScript's current spec, I don't want to commit to something that will likely change drastically in the future.
+  - Since then, TypeScript 5.0 implemented the standard decorators from that proposal, which don't need `experimentalDecorators`.
 - look into using swc for TypeScript transpilation.
   - One advantage over esbuild is that I'm mainly only using it as a TypeScript transpiler with webpack. esbuild's project scope doesn't include babel-like behaviour, but swc does, which is a plus. The reverse is true of heavy minification, but webpack comes with terser for that, and minification is only done when bundling for production, which doesn't happen often.
   - Trying it out on 2021/04/22, the speed was pretty much the same as esbuild, but the TypeScript handling was not as smooth.
