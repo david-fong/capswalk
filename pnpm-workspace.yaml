@@ -4,3 +4,7 @@
 # Allow/deny deps' install scripts.
 allowBuilds:
   "@parcel/watcher": false # only builds from source on request; its prebuilt binary is an optional dependency
+
+overrides:
+  # Only needed for .styl files, which this project doesn't have. Its glob has advisories.
+  "typescript-plugin-css-modules>stylus:optional": "-"
