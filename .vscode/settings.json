@@ -40,9 +40,8 @@
 
     "files.trimTrailingWhitespace": true,
 
-    "typescript.tsdk": "./node_modules/typescript/lib",
-    "typescript.enablePromptUseWorkspaceTsdk": true,
-    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "js/ts.tsdk.path": "./node_modules/typescript/lib",
+    "js/ts.tsdk.promptToUseWorkspaceVersion": true,
 
     "todo-tree.filtering.useBuiltInExcludes": "file excludes",
     "todo-tree.general.tags": [
@@ -60,15 +59,17 @@
         "composes",
     ],
 
-    "javascript.suggest.autoImports": false,
     "[javascript]": {
         "editor.insertSpaces": false,
+        "js/ts.suggest.autoImports": false,
     },
     "[typescript]": {
         "editor.insertSpaces": false,
+        "js/ts.preferences.importModuleSpecifier": "non-relative",
     },
     "[typescriptreact]": {
         "editor.insertSpaces": false,
+        "js/ts.preferences.importModuleSpecifier": "non-relative",
     },
     "[css]": {
         "editor.insertSpaces": false,
