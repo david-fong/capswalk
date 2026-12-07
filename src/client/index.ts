@@ -1,6 +1,5 @@
 import "my-type-utils/ModBrowserPlatform";
 
-import "./style/common.css";
 import "./style/barrel.css";
 import { TopLevel } from "./TopLevel";
 
@@ -10,16 +9,18 @@ import { TopLevel } from "./TopLevel";
 // }
 
 const _top = new TopLevel();
-export const top = (() => {
+const top = (() => {
 	return (DEF.NodeEnv === "development") ? _top : undefined;
 })();
 
-export function screen(): TopLevel["currentScreen"] {
+function screen(): TopLevel["currentScreen"] {
 	return _top.currentScreen;
 }
-export function game(): TopLevel["game"] {
+function game(): TopLevel["game"] {
 	return _top.game;
 }
+// For the browser console: `capswalk.screen()`, `capswalk.game()`, and in development, `capswalk.top`.
+Object.assign(globalThis, { capswalk: { top, screen, game } });
 
 console.info("%c🩺 welcome! 🐍", "font:700 2.3em /1.5 monospace;"
 +" margin:0.4em; border:0.3em solid black;padding:0.4em;"

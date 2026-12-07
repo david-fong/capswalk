@@ -17,7 +17,8 @@ export namespace DomUtils {
 	}
 
 	/**
-	 * This is dependant on the HtmlWebpackPlugin config.
+	 * The CSS file names this is called with are set in the build config
+	 * (scripts/webpack/webpack.client.config.js) and in index.html.
 	 */
 	export function adoptStyleSheet(root: Document | ShadowRoot, href: string): void {
 		// if ("adoptedStyleSheets" in root) {

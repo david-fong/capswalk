@@ -17,13 +17,8 @@
   },
   "dependencies": {
     "compression-webpack-plugin": "^12.0.0",
-    "csp-html-webpack-plugin": "5.0.0",
-    "css-loader": "^7.1.5",
-    "css-minimizer-webpack-plugin": "^8.0.0",
     "esbuild-loader": "^4.5.0",
-    "html-webpack-plugin": "^5.6.8",
     "json5": "^2.2.3",
-    "mini-css-extract-plugin": "^2.10.2",
     "webpack": "^5.113.0",
     "webpack-node-externals": "^3.0.0"
   }

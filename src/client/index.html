@@ -7,7 +7,11 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 	<!-- <link rel="manifest" href="manifest.webmanifest"/> -->
 
-	<%= htmlWebpackPlugin.tags.headTags.join("\n\t") %>
+	<link rel="icon" href="./favicon.png"/>
+	<!-- Named so VisibleGrid.ts can also load it by name, into the grid's shadow root. -->
+	<!-- webpackChunkName: "css-common" -->
+	<link rel="stylesheet" href="./style/common.css"/>
+	<script defer src="./index.ts"></script>
 	<meta name="og:title"       content="capswalk"/>
 	<meta name="author"         content="David Fong"/>
 	<meta name="description"    content="A multiplayer typing game for learning written languages."/>
@@ -18,10 +22,10 @@
 
 <body class="fill-parent">
 	<datalist id="public-game-hosts-list">
-		<% wellKnownGameServers.forEach(host => { %>
-			<option value="https://<%-(host)%>"></option>
-		<% }) %>
+		{{gameServerOptions}} <!-- filled in by scripts/webpack/webpack.client.config.js -->
 	</datalist>
+	<!-- Kept inline instead of bundled, so it runs before the page first renders. -->
+	<!-- webpackIgnore: true -->
 	<script>
 	{ // Load up last used colour scheme (or default):
 		const css = JSON.parse(localStorage.getItem("colourSchemeStyleLiteral"));
@@ -36,7 +40,6 @@
 	<div id="screen-tint"    class="screen" aria-hidden="true"></div>
 	<div id="screen-texture" class="screen" aria-hidden="true"></div>
 	<div id="all-screens-container"></div>
-	<%= htmlWebpackPlugin.tags.bodyTags.join("\n\t") %>
 </body>
 
 

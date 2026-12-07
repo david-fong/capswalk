@@ -21,6 +21,7 @@
 1. Implement a requirement that the area of the grid is some percentage greater than the number of players.
 1. Implement websocket heartbeat to check for broken connections (see ws readme for example).
 1. Display the operator's current sequence buffer.
+1. Show the typing sequence of the hovered tile in a dedicated element. The per-tile tooltips were removed in 6418285 for performance. The grid has `pointer-events: none`, so hovering needs a different approach.
 1. Reject a request if the requesting socket doesn't operate the specified player.
 
 ### Things that I feel less like doing
@@ -39,12 +40,11 @@
 1. Try to change enums back to const enums and just use string literals to avoid linkage hoops. Just make sure type checking is in effect.
 1. Make a `JsUtil` function for shuffling an array in place. It may take an "upToIndex" (exclusive) argument for only sorting a starting range.
 1. Spectator mode for online games? O\_o
-1. Add a WebPack HTML plugin instance for a [custom 404 page](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site).
+1. Add a [custom 404 page](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site), as another HTML entry in scripts/webpack/webpack.client.config.js.
 1. Consider [heroku config garbage collection](https://devcenter.heroku.com/articles/node-best-practices#avoid-garbage)
 1. Consider generating the ESLint `no-restricted-globals` list from TypeScript's `lib.dom.d.ts` (the `Window` members that are also globals), instead of keeping it by hand.
 1. Before deploying again, pin what was tested: scripts/webpack/pack.js pins each direct dependency in dist/package.json to its range's lowest version (not the lockfile's), and indirect dependencies float on every install. Ship a lockfile with dist, or install it with pnpm.
 1. Try `content-visibility: auto` for hiding screens (Firefox supports it since version 125).
-1. Replace csp-html-webpack-plugin: its repository is archived (no code since 2021), and it's pinned to 5.0.0 because later versions break the inline script (see the comment in scripts/webpack/webpack.client.config.js). Look for a high-quality, well-maintained, trustworthy alternative, or hash the page's one inline script ourselves.
 
 ### Ideas
 

@@ -3,7 +3,6 @@
         "dbaeumer.vscode-eslint",
         "streetsidesoftware.code-spell-checker",
         "Gruntfuggly.todo-tree",
-        "DigitalBrainstem.javascript-ejs-support",
     ],
     "unwantedRecommendations": [
         "ms-vscode.vscode-typescript-tslint-plugin",

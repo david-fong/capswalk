@@ -9,30 +9,28 @@ import {
 	CLIENT_ES_TARGET,
 } from "./webpack.base.config.js";
 
-import HtmlPlugin from "html-webpack-plugin";
-import CspHtmlPlugin from "csp-html-webpack-plugin";
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
-import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
 import CompressionPlugin from "compression-webpack-plugin";
 /** @typedef {Exclude<NonNullable<webpack.Configuration["optimization"]>["splitChunks"], undefined | false>["cacheGroups"]} SplitChunksOpts */
 
 /** @type {() => webpack.RuleSetRule[]} */
 const WEB_MODULE_RULES = () => Object.freeze([{
-	test: /\.css$/,
-	issuer: { not: [/\.m\.css$/] }, // <- solves some output duplication issues
-	use: [{
-		loader: MiniCssExtractPlugin.loader, options: {}
-	}, {
-		loader: "css-loader", options: {
-			modules: {
-				auto: /\.m\.css$/,
-				localIdentName: MODE.dev ? "[local]_[hash:base64:3]" : "[hash:base64]",
-				// `import style from "./x.m.css"`, then `style["class-name"]`:
-				namedExport: false, // one default-exported object of class names,
-				exportLocalsConvention: "asIs", // keyed by the names as written.
-			},
-		},
-	}],
+	// CSS modules, with webpack's built-in CSS support. Other .css files are global.
+	// `import style from "./x.m.css"`, then `style["class-name"]`:
+	test: /\.m\.css$/,
+	type: "css/module",
+	parser: {
+		namedExports: false, // one default-exported object of class names,
+		parseErrors: true,
+		// Rename only classes, ids, and @keyframes names (as css-loader did).
+		// Custom properties must keep their names: the colour schemes and the
+		// script in index.html set them by name. The others are off so a name
+		// used from another file or from code can't silently stop matching.
+		dashedIdents: false, grid: false, customIdents: false, container: false, function: false,
+	},
+	generator: {
+		exportsConvention: "as-is", // keyed by the names as written.
+		localIdentName: MODE.dev ? "[local]_[hash:base64url:3]" : "[hash:base64url]",
+	},
 },{
 	test: /\.(png|svg|jpe?g|gif)$/,
 	type: "asset",
@@ -44,14 +42,12 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 	/** @type {webpack.Configuration} */
 	const _assign = {
 		target: ["web", CLIENT_ES_TARGET],
+		// Webpack builds the page and its CSS itself. CSS is on by default, but
+		// only while no rule claims .css files, and the CSS modules rule does.
+		experiments: { css: true },
 		entry: {
-			"css-common": {
-				import: "./src/client/style/common.css",
-			},
-			"index": {
-				import: "./src/client/index.ts",
-				dependOn: "css-common",
-			},
+			// The page lists the stylesheet and script it loads.
+			"index": "./src/client/index.html",
 		},
 		externals: [nodeExternals({
 			importType: "root",
@@ -62,13 +58,18 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 	config.module.rules.push(...WEB_MODULE_RULES());
 	Object.assign(config.resolve.alias, {});
 
-	// html-webpack-plugin already minifies the page. webpack's own HTML
-	// minifier would also rewrite the inline script after
-	// csp-html-webpack-plugin has hashed it, so the CSP would block it.
-	config.optimization.minimizeOptions = { html: false };
-	config.optimization.minimizer = ["...", new CssMinimizerPlugin({
-		minimizerOptions: { preset: ["default", { discardComments: {} }] }
-	})];
+	// With a library, webpack also emits the page as an unused JS module.
+	// index.ts sets its console global itself.
+	delete config.output.library;
+	config.optimization.minimizeOptions = {
+		// Keep license comments (`<!--! … -->`, `/*! … */`) in place, not in
+		// separate *.LICENSE.txt files: they're how we credit Twemoji and others.
+		html: { collapseWhitespace: "smart", extractComments: false, comments: /^!/ },
+		css: { extractComments: false },
+	};
+	// Code loads css-common.css and chunk/game-css.css by name.
+	config.output.cssFilename = "[name].css";
+	config.output.cssChunkFilename = "chunk/[name].css";
 	{
 		/** @type {SplitChunksOpts} */
 		const opts = {
@@ -80,44 +81,36 @@ export const CLIENT_CONFIG = __BaseConfig("client");
 		};
 		Object.assign(config.optimization.splitChunks.cacheGroups, opts);
 	}
-	/** @type {HtmlPlugin.Options} */
-	const htmlPluginOptions = {
-		template: PROJECT_ROOT("src/client/index.ejs"),
-		favicon:  PROJECT_ROOT("src/client/favicon.png"),
-		inject: false,
-		templateParameters: (compilation, assets, assetTags, options) => {
-			return {
-				compilation, webpackConfig: compilation.options,
-				htmlWebpackPlugin: { tags: assetTags, files: assets, options },
-				// Custom HTML templates for index.ejs:
-				wellKnownGameServers: GAME_SERVERS,
-			};
+	Object.assign(config.module.parser ??= {}, {
+		"css/auto": { parseErrors: true }, // .css files other than CSS modules
+		html: {
+			parseErrors: true,
+			// Fills in index.html's placeholder before webpack reads the page.
+			// (This runs for every HTML page.)
+			template: (source, { resource, emitError }) => {
+				if (!resource.endsWith("index.html")) return source;
+				const placeholder = "{{gameServerOptions}}";
+				if (!source.includes(placeholder)) {
+					emitError(new Error(`${placeholder} not found`));
+				}
+				return source.replace(placeholder, GAME_SERVERS
+					.map((host) => `<option value="https://${host}"></option>`).join(""));
+			},
 		},
-	};
-	config.plugins.push(
-		new HtmlPlugin(htmlPluginOptions),
-		// Pinned to 5.0.0 in package.json: 5.0.1 and later rewrite the page with
-		// another HTML parser, which turns `=>` in the inline script into `=&gt;`
-		// (breaking the script and its hash) and `<!DOCTYPE html>` into `<!DOCTYPE >`.
-		// https://github.com/slackhq/csp-html-webpack-plugin/issues/126 (the project is archived).
-		new CspHtmlPlugin({
+	});
+	config.output.html = {
+		// Adds a CSP <meta> to the page, with a sha256 hash of each inline
+		// <script> and <style>, taken after minifying.
+		csp: { policy: {
 			"default-src": ["'self'"],
 			"script-src":  ["'self'"],
 			"style-src":   ["'self'", "https://fonts.googleapis.com"],
 			"img-src":     ["'self'", "https://twemoji.maxcdn.com", "https://cdn.jsdelivr.net/npm/twemoji"],
 			"child-src": "'none'", "object-src": "'none'", "base-uri": "'none'",
 			"connect-src": ["'self'", ...GAME_SERVERS.map((origin) => `wss://${origin}/ws/`)],
-			"form-action": "'none'", "font-src": ["'self'", "https://fonts.gstatic.com"] },{
-			hashingMethod: "sha256",
-			hashEnabled:  { "script-src": true,  "style-src": false },
-			nonceEnabled: { "script-src": false, "style-src": false },
-		}),
-		new MiniCssExtractPlugin({
-			filename: "[name].css",
-			chunkFilename: "chunk/[name].css",
-			attributes: { disable: "true" },
-		}),
-	);
+			"form-action": "'none'", "font-src": ["'self'", "https://fonts.gstatic.com"],
+		} },
+	};
 	if (MODE.prod) { config.plugins.push(
 		new CompressionPlugin({
 			filename: "[path][base].br[query]",
