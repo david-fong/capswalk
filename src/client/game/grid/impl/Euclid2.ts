@@ -245,31 +245,21 @@ export class Euclid2VisibleGrid extends System.Grid implements VisibleGrid<S> {
 		const from = this.iacCache[_from]!;
 		const to   = this.iacCache[_to]!;
 		const wrap = IAC.wrapInfo(dim, from, to);
-		const doSpot = entityId === this.#focusedPlayerId;
+		const moved = [...(spotlightOnly ? [] : [p]), ...(entityId === this.#focusedPlayerId ? [this.spotlight] : [])];
 		if (this.moreAnimations && ((dim._render.wrapX && wrap.x) || (dim._render.wrapY && wrap.y))) {
-			const transform = `translate(${from.x + (dim.width*wrap.x)} ${from.y + (dim.height*wrap.y)})`;
-			p.style.transition = "none";
-			if (!spotlightOnly) p.setAttribute("transform", transform);
-			if (doSpot) {
-				this.spotlight.style.transition = "none";
-				this.spotlight.setAttribute("transform", transform);
+			// Crossing an edge: jump to the mirrored position that looks the same, so the slide is short.
+			const jump = `translate(${from.x + (dim.width*wrap.x)} ${from.y + (dim.height*wrap.y)})`;
+			for (const el of moved) {
+				el.style.transition = "none";
+				el.setAttribute("transform", jump);
 			}
-			setTimeout(() => {
-				// For some reason the style recalculation isn't registered in Chrome
-				// browser within the same event stack? or it just needs some delay?
-				const transform = `translate(${to.x} ${to.y})`;
-				p.style.transition = "";
-				p.setAttribute("transform", transform);
-				if (doSpot) {
-					this.spotlight.style.transition = "";
-					this.spotlight.setAttribute("transform", transform);
-				}
-			},10);
-		} else {
-			const transform = `translate(${to.x} ${to.y})`;
-			p.setAttribute("transform", transform);
-			if (doSpot) this.spotlight.setAttribute("transform", transform);
+			// Reading a computed style makes the browser apply the jump now.
+			// Otherwise the transition below would start from the old position.
+			for (const el of moved) window.getComputedStyle(el).getPropertyValue("transform");
+			for (const el of moved) el.style.transition = "";
 		}
+		const transform = `translate(${to.x} ${to.y})`;
+		for (const el of moved) el.setAttribute("transform", transform);
 	}
 }
 Object.freeze(Euclid2VisibleGrid);
