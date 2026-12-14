@@ -48,6 +48,8 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 
 	protected readonly sockets: Set<WebSocket>;
 	protected readonly groupHostSocket: WebSocket;
+	/** The players each socket operates. Kept here, not in the game descriptor, which clients receive. */
+	readonly #playerIdsOf: WeakMap<WebSocket, readonly Player.Id[]>;
 
 	public override get currentClientPlayer(): never {
 		throw new Error("never");
@@ -55,11 +57,27 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 
 	/** */
 	public constructor(args: Readonly<{
-		sockets: IterableIterator<WebSocket>,
+		/** The group's members, each operating one human player. */
+		sockets: ReadonlyMap<WebSocket, Player.UserInfo>,
 		groupHostSocket: WebSocket,
 		deleteExternalRefs: () => void,
+		/** Its `players` are the robots only. */
 		gameDesc: Game.CtorArgs.UnFin<S>,
 	}>) {
+		const sockets = Array.from(args.sockets.keys()).freeze();
+		const robots = args.gameDesc.players;
+		const { desc, newIds } = Player.CtorArgs.finalize({ ...args.gameDesc, players: [
+			...robots,
+			...sockets.map((ws) => {
+				const userInfo = args.sockets.get(ws)!;
+				return Object.freeze({
+					familyId: "Human",
+					username: userInfo.username,
+					teamId:   userInfo.teamId,
+					avatar:   userInfo.avatar,
+				} satisfies Player.CtorArgs.UnFin);
+			}),
+		].freeze() });
 		super({
 			impl: {
 				gridClassLookup: GetGridImpl,
@@ -67,13 +85,11 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 				RobotPlayer: GetRobotImpl,
 				onGameBecomeOver: () => { /* no-op */ },
 			},
-			desc: (() => {
-				Player.CtorArgs.finalize(args.gameDesc); // <- mutation
-				return args.gameDesc;
-			})(),
+			desc,
 			clientPlayerIds: [],
 		});
-		this.sockets = new Set(args.sockets); // shallow copy
+		this.sockets = new Set(sockets);
+		this.#playerIdsOf = new WeakMap(sockets.map((ws, i) => [ws, [newIds[robots.length + i]!].freeze()]));
 		this.groupHostSocket = args.groupHostSocket;
 		this.#deleteExternalRefs = args.deleteExternalRefs;
 		JsUtils.instNoEnum (this as ServerGame<S>, "clientPlayers");
@@ -89,16 +105,11 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 				}
 			}, { once: true });
 		});
-		this.#greetGameSockets(args.gameDesc);
+		this.#greetGameSockets(desc);
 	}
 
 	/** Helper for the constructor */
 	#greetGameSockets(gameDesc: Game.CtorArgs<S>): void {
-		// The below cast is safe because GamepartBase reassigns
-		// `gameDesc.playerDescs` the result of `Player.finalize`.
-		const humans = (
-			(gameDesc.players).filter((player) => player.familyId === "Human") as Player._CtorArgs["Human"][]
-		).freeze();
 		// Pass on Game constructor arguments to each client:
 		Promise.all(Array.from(this.sockets, (s) =>
 			new Promise<void>((resolve) => {
@@ -113,10 +124,7 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 			this.reset() //👂 "reset time!"
 		);
 		this.sockets.forEach((s) => {
-			const clientPlayerIds = humans
-				.filter((desc) => desc.socket === s)
-				.map((desc) => desc.playerId).freeze();
-			const data = JSON.stringify([GroupEv.CREATE_GAME, gameDesc, clientPlayerIds]);
+			const data = JSON.stringify([GroupEv.CREATE_GAME, gameDesc, this.#playerIdsOf.get(s)!]);
 			if (s.readyState === s.OPEN) { s.send(data); } //📢 "get ready for reset"
 		});
 	}

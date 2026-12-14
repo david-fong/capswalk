@@ -21,6 +21,7 @@ export class OfflineGame<S extends Coord.System = Coord.System> extends GameMana
 		onGameBecomeOver: () => void,
 		gameDesc: Game.CtorArgs.UnFin<S>,
 	) {
+		const { desc } = Player.CtorArgs.finalize(gameDesc);
 		super({
 			impl: {
 				gridClassLookup: GetVisibleGridImpl,
@@ -28,11 +29,8 @@ export class OfflineGame<S extends Coord.System = Coord.System> extends GameMana
 				RobotPlayer: GetRobotImpl,
 				onGameBecomeOver,
 			},
-			desc: (() => {
-				Player.CtorArgs.finalize(gameDesc);
-				return gameDesc;
-			})(),
-			clientPlayerIds: gameDesc.players.filter(p => p.familyId === "Human").map(p => p.playerId),
+			desc,
+			clientPlayerIds: desc.players.filter(p => p.familyId === "Human").map(p => p.playerId),
 		});
 		Object.seal(this); //🧊
 	}

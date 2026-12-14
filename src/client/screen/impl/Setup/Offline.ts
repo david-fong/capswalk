@@ -27,13 +27,11 @@ export class SetupOfflineScreen extends _SetupScreen<SID> {
 		(args.players as PArgs).splice(args.players.length, 0, {
 			familyId:   "Human",
 			teamId:     0,
-			socket:     undefined,
 			username:   "hello1",
 			avatar:     Player.Avatar.GET_RANDOM(),
 		}, {
 			familyId:   "Human",
 			teamId:     1,
-			socket:     undefined,
 			username:   "hello2",
 			avatar:     Player.Avatar.GET_RANDOM(),
 		});

@@ -1,4 +1,3 @@
-import type { Socket } from ":defs/Platform";
 import { JsUtils } from ":defs/JsUtils";
 import { Game } from ":game/Game";
 
@@ -177,7 +176,7 @@ export namespace Player {
 			readonly familyId: F;
 		}) & (
 			F extends typeof Player.Family.Human
-				? { readonly socket: Socket | undefined; }
+				? unknown
 				: { readonly familyArgs: RobotPlayer.FamilySpecificPart[Exclude<F, "Human">]; }
 		);
 	};
@@ -187,13 +186,16 @@ export namespace Player {
 		export type UnFin = _PreIdAssignmentDict[Player.Family];
 
 		/**
-		 * Mutates the game descriptor to finalize the players field.
+		 * Gives each player an ID, ordering players by team, and squashes
+		 * teamId fields to be suitable for array indices.
 		 *
-		 * Squashes teamId fields to be suitable for array indices.
+		 * @returns
+		 * A finalized copy of the game descriptor, and the ID given to each
+		 * entry of `gameDesc.players`, by index.
 		 */
 		export function finalize<S extends Coord.System>(
 			gameDesc: Game.CtorArgs.UnFin<S>,
-		): asserts gameDesc is Game.CtorArgs<S>
+		): Readonly<{ desc: Game.CtorArgs<S>, newIds: readonly Player.Id[] }>
 		{
 			// Map team ID's to consecutive numbers
 			// (to play nice with array representations):
@@ -205,16 +207,21 @@ export namespace Player {
 					return prev;
 				}, [] as Team.Id[]);
 
-			// @ts-expect-error : RO=
-			gameDesc.players
-				= gameDesc.players.slice()
-				.seal().sort((a,b) => teamIdCleaner[a.teamId]! - teamIdCleaner[b.teamId]!)
-				.freeze().map<CtorArgs>((p, index) => ({ ...p,
-					playerId: index,
-					teamId:   teamIdCleaner[p.teamId]!,
-					avatar:   p.avatar ?? Player.Avatar.GET_RANDOM(),
-				}))
+			const unFin = gameDesc.players;
+			const newIds: Player.Id[] = [];
+			const players = unFin.map((_, index) => index)
+				.seal().sort((a,b) => teamIdCleaner[unFin[a]!.teamId]! - teamIdCleaner[unFin[b]!.teamId]!)
+				.freeze().map<CtorArgs>((unFinIndex, playerId) => {
+					newIds[unFinIndex] = playerId;
+					const p = unFin[unFinIndex]!;
+					return { ...p,
+						playerId,
+						teamId: teamIdCleaner[p.teamId]!,
+						avatar: p.avatar ?? Player.Avatar.GET_RANDOM(),
+					};
+				})
 				.freeze();
+			return Object.freeze({ desc: { ...gameDesc, players }, newIds: newIds.freeze() });
 		}
 	}
 	Object.freeze(CtorArgs);

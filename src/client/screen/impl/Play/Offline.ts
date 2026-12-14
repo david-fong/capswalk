@@ -23,7 +23,7 @@ export class PlayOfflineScreen extends _PlayScreen<BaseScreen.Id.PLAY_OFFLINE> {
 	}
 
 	protected override async _createNewGame<S extends Coord.System>(args: [
-		ctorArgs: Game.CtorArgs<S>,
+		ctorArgs: Game.CtorArgs.UnFin<S>,
 	]): Promise<OfflineGame<S>> {
 		return new (await import(
 			/* webpackChunkName: "game/offline" */

@@ -163,8 +163,8 @@ export class Group extends _Group {
 	}
 	/**
 	 * @param ctorArgs
-	 * The `playerDescs` field only contains descriptors for artificial
-	 * players. Those for operated players are included by this method.
+	 * The `players` field only contains descriptors for artificial
+	 * players. ServerGame adds those for this group's members.
 	 *
 	 * @returns
 	 * An array of any failure reasons. Empty if none.
@@ -182,22 +182,8 @@ export class Group extends _Group {
 			return failureReasons;
 		}
 		// Everything needed to create a game exists. Let's do it!
-		// @ts-expect-error : RO=
-		ctorArgs.players = [
-			...ctorArgs.players,
-			...Array.from(this.sockets.keys(), (ws) => {
-				const userInfo = this.sockets.get(ws)!;
-				return Object.freeze({
-					socket:   ws,
-					familyId: "Human",
-					username: userInfo.username,
-					teamId:   userInfo.teamId,
-					avatar:   userInfo.avatar,
-				} satisfies Player.CtorArgs.UnFin);
-			}),
-		].freeze();
 		this.#currentGame = new ServerGame({
-			sockets: this.sockets.keys(),
+			sockets: this.sockets,
 			groupHostSocket: this.groupHostSocket,
 			deleteExternalRefs: () => { this.#currentGame = undefined; },
 			gameDesc: ctorArgs,
