@@ -207,9 +207,9 @@ export namespace WrappedEuclid2 {
 			if (options.length === 0) {
 				return sourceCoord;
 			}
-			options.sort((ta, tb) =>  ta.infNorm - tb.infNorm);
-			options.length = 3;
-			options.sort((ta, tb) => ta.oneNorm - tb.oneNorm);
+			// Closest first; among equally close, the most axial first.
+			options.sort((ta, tb) => (ta.infNorm - tb.infNorm) || (ta.oneNorm - tb.oneNorm));
+			options.splice(3);
 			const best = options[0]!;
 			// Filter out non-optimal options:
 			for (let i = 1; i < options.length; i++) {
@@ -225,8 +225,8 @@ export namespace WrappedEuclid2 {
 			// Choose one of the most favourable using some randomness
 			// weighted to follow a straight-looking path of movement.
 			if (best.infNorm === best.oneNorm) {
-				// (the axial option (if it exists) should be the first
-				// due to the previous sort's tie-breaker.
+				// (The axial option, if it exists, is first,
+				// due to the sort's tie-breaker.)
 				if (IAC.axialAlignment(this.dimensions, sourceCoord, intendedDest) > 0.5) {
 					// The path is aligned more with the x or y axis than
 					// it is with those axes rotated 45 degrees.
