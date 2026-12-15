@@ -13,6 +13,11 @@ import { GetGridImpl } from ":floor/ImplBarrel";
 
 import { GameManager } from ":game/gameparts/GameManager";
 
+const enum ReadyCheckResult {
+	ALL_READY  = "all-ready",
+	GAME_ENDED = "game-ended",
+}
+
 /**
  * Handles game-related events from the clients in a game.
  * @final
@@ -20,10 +25,10 @@ import { GameManager } from ":game/gameparts/GameManager";
 export class ServerGame<S extends Coord.System = Coord.System> extends GameManager<S> {
 
 	readonly #deleteExternalRefs: () => void;
-	/** An event the server is waiting for every client to send, and what to do then. */
-	#barrier: Readonly<{ evName: GameEv, waiting: Set<WebSocket>, then: () => void }> | undefined;
+	/** Until play starts (PAUSE and UNPAUSE are ignored meanwhile): an event awaited from every client, the clients yet to send it, and how to end the wait. */
+	#readyCheck: Readonly<{ evName: GameEv, waiting: Set<WebSocket>, resolve: () => void }> | undefined;
 
-	protected readonly sockets: Set<WebSocket>;
+	protected readonly sockets: Set<WebSocket>; // for in-game clients
 	protected readonly groupHostSocket: WebSocket;
 	/** The players each socket operates. Kept here, not in the game descriptor, which clients receive. */
 	readonly #playerIdsOf: WeakMap<WebSocket, readonly Player.Id[]>;
@@ -78,26 +83,24 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 		this.#deleteExternalRefs = args.deleteExternalRefs;
 		JsUtils.instNoEnum (this as ServerGame<S>, "clientPlayers");
 		JsUtils.propNoWrite(this as ServerGame<S>, "sockets", "groupHostSocket");
-		this.#barrier = undefined;
+		this.#readyCheck = undefined;
 		Object.seal(this); //🧊
 
 		this.sockets.forEach((s) => {
 			ServerGame.#socketGame.set(s, this);
-			s.addEventListener("close", () => {
-				if (this.sockets.size === 1) {
-					this._terminate();
-				}
-			}, { once: true });
+			s.addEventListener("close", () => { this.#forgetSocket(s); }, { once: true });
 		});
-		this.#greetGameSockets(desc);
+		this.#startUp(desc).catch((err: unknown) => {
+			console.error("error starting the game:", err);
+		});
 	}
 
 	/** Handles a message from one of this game's clients. */
 	public onMessage(ws: WebSocket, evName: string, args: readonly unknown[]): void {
 		switch (evName) {
 			case GameEv.IN_GAME: this.requestStateChange(args[0] as StateChange.Req, ws); break;
-			case GameEv.PAUSE:   this.statusBecomePaused(); break;
-			case GameEv.UNPAUSE: this.statusBecomePlaying(); break;
+			case GameEv.PAUSE:   if (!this.#readyCheck) this.statusBecomePaused(); break;
+			case GameEv.UNPAUSE: if (!this.#readyCheck) this.statusBecomePlaying(); break;
 			case GameEv.RETURN_TO_LOBBY:
 				if (ws === this.groupHostSocket) {
 					this.statusBecomeOver();
@@ -107,49 +110,58 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 				} else {
 					const data = JSON.stringify([GameEv.RETURN_TO_LOBBY, SOCKET_ID(ws)]);
 					this.sockets.forEach((s) => { if (s !== ws && s.readyState === s.OPEN) s.send(data); });
+					this.#forgetSocket(ws);
 				}
 				break;
 			default: break;
 		}
-		const barrier = this.#barrier;
-		if (barrier?.evName === evName && barrier.waiting.delete(ws) && barrier.waiting.size === 0) {
-			this.#barrier = undefined;
-			try { barrier.then(); } catch (err) {
-				// Not the fault of whichever client happened to answer last.
-				console.error(`error after every client sent \`${evName}\`:`, err);
-			}
+		if (this.#readyCheck?.evName === evName && this.#readyCheck.waiting.delete(ws)) {
+			this.#tryEndReadyCheck();
 		}
 	}
 
-	/** Waits for every client in this game to send `evName`, then calls `then`. */
-	#awaitFromAll(evName: GameEv, then: () => void): void {
-		// TODO.impl timeouts to handle edge-cases of users leaving.
-		this.#barrier = Object.freeze({ evName, waiting: new Set(this.sockets), then });
+	/** Waits for each client in this game to send `evName` or leave. */
+	#startReadyCheck(evName: GameEv): Promise<ReadyCheckResult> {
+		// TODO.design a timeout for clients that stay connected but never answer.
+		const { promise, resolve } = Promise.withResolvers<void>();
+		this.#readyCheck = Object.freeze({ evName, waiting: new Set(this.sockets), resolve });
+		// Decided after any later messages in the same burst, which may end the game.
+		// (`_terminate` clears `sockets`.)
+		return promise.then(() => this.sockets.size === 0 ? ReadyCheckResult.GAME_ENDED : ReadyCheckResult.ALL_READY);
 	}
 
-	/** Helper for the constructor */
-	#greetGameSockets(gameDesc: Game.CtorArgs<S>): void {
-		// Pass on Game constructor arguments to each client:
-		this.#awaitFromAll(GameEv.RESET, () => {
-			void this.reset(); //👂 "reset time!"
-		});
+	#tryEndReadyCheck(): void {
+		if (this.#readyCheck?.waiting.size === 0) this.#readyCheck.resolve();
+	}
+
+	/** For a client that left: stops sending to it, routing its messages here, and waiting for it. */
+	#forgetSocket(ws: WebSocket): void {
+		if (!this.sockets.delete(ws)) return;
+		if (ServerGame.#socketGame.get(ws) === this) ServerGame.#socketGame.delete(ws);
+		if (this.sockets.size === 0) {
+			this._terminate();
+		} else if (this.#readyCheck?.waiting.delete(ws)) {
+			this.#tryEndReadyCheck();
+		}
+	}
+
+	/** Runs the start-up handshake with every client, then starts play. */
+	async #startUp(gameDesc: Game.CtorArgs<S>): Promise<void> {
+		// Each ready check starts before the message its clients answer.
+		const built = this.#startReadyCheck(GameEv.RESET);
 		this.sockets.forEach((s) => {
 			const data = JSON.stringify([GroupEv.CREATE_GAME, gameDesc, this.#playerIdsOf.get(s)!]);
 			if (s.readyState === s.OPEN) { s.send(data); } //📢 "get ready for reset"
 		});
-	}
+		if (await built === ReadyCheckResult.GAME_ENDED) return; //👂 "reset time!"
 
-	public override async reset(): Promise<Game.ResetSer> {
-		// Be ready for clients to indicate readiness to unpause.
-		// (Clients send this upon receiving resetSer.)
-		this.#awaitFromAll(GameEv.UNPAUSE, () => {
-			this.statusBecomePlaying(); //👂 "play time!"
-		});
-
-		const resetSer = await super.reset();
-		const data = JSON.stringify([GameEv.RESET, resetSer]);
+		const ready = this.#startReadyCheck(GameEv.UNPAUSE);
+		const data = JSON.stringify([GameEv.RESET, await this.reset()]);
 		this.sockets.forEach((s) => { if (s.readyState === s.OPEN) { s.send(data); }}); //📢 "get ready for playing!"
-		return resetSer;
+		if (await ready === ReadyCheckResult.GAME_ENDED) return; //👂 "play time!"
+
+		this.#readyCheck = undefined;
+		this.statusBecomePlaying();
 	}
 
 	public override setCurrentClientPlayer(index: number): void {
@@ -191,10 +203,13 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 	}
 
 	protected _terminate(): void {
-		this.#barrier = undefined;
+		this.#readyCheck?.resolve();
+		this.#readyCheck = undefined;
 		this.sockets.forEach((s) => {
 			if (ServerGame.#socketGame.get(s) === this) ServerGame.#socketGame.delete(s);
 		});
+		// So that clients closing later don't call this again.
+		this.sockets.clear();
 		this.#deleteExternalRefs();
 	}
 }

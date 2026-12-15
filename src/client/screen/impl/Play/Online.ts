@@ -18,6 +18,7 @@ export class PlayOnlineScreen extends _PlayScreen<BaseScreen.Id.PLAY_ONLINE> {
 	protected override readonly _wantsAutoPlayPause = false;
 
 	readonly #wsMessageCb: (ev: MessageEvent<string>) => void;
+	#endedByHost = false;
 	private get ws(): WebSocket {
 		return this.top.webSocket!;
 	}
@@ -37,6 +38,7 @@ export class PlayOnlineScreen extends _PlayScreen<BaseScreen.Id.PLAY_ONLINE> {
 					if (body[0] === undefined) {
 						// Everyone is being sent back to the lobby:
 						// this.currentGame.statusBecomeOver(); <- This is handled by `super._onBeforeLeave`.
+						this.#endedByHost = true;
 						this.nav.prev.click();
 					} else {
 						// Handle a player leaving:
@@ -53,7 +55,9 @@ export class PlayOnlineScreen extends _PlayScreen<BaseScreen.Id.PLAY_ONLINE> {
 		if (leaveConfirmed) {
 			if (this.ws !== undefined) {
 				// This may not be entered if the server went down unexpectedly.
-				this.ws.send(JSON.stringify([GameEv.RETURN_TO_LOBBY]));
+				// Skipped only for a game the host ended: the server has already dropped
+				// it, and would read this as leaving the host's next game.
+				if (!this.#endedByHost) this.ws.send(JSON.stringify([GameEv.RETURN_TO_LOBBY]));
 				this.ws.removeEventListener("message", this.#wsMessageCb);
 			}
 		}
@@ -82,6 +86,7 @@ export class PlayOnlineScreen extends _PlayScreen<BaseScreen.Id.PLAY_ONLINE> {
 			ctorArgs,
 			clientPlayerIds,
 		);
+		this.#endedByHost = false;
 		this.ws.addEventListener("message", this.#wsMessageCb);
 		return Promise.resolve(game);
 	}
