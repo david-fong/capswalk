@@ -13,43 +13,27 @@ import { GetGridImpl } from ":floor/ImplBarrel";
 
 import { GameManager } from ":game/gameparts/GameManager";
 
-/** @this ServerGame */
-function gameOnSocketMessage<S extends Coord.System>(this: ServerGame<S>, ev: WebSocket.MessageEvent): void {
-	const [evName, ...args] = JSON.parse(String(ev.data)) as [string, ...any[]];
-	const socket = ev.target;
-	switch (evName) {
-		case GameEv.IN_GAME: this.requestStateChange(args[0], socket); break;
-		case GameEv.PAUSE:   this.statusBecomePaused(); break;
-		case GameEv.UNPAUSE: this.statusBecomePlaying(); break;
-		case GameEv.RETURN_TO_LOBBY:
-			if (socket === this.groupHostSocket) {
-				this.statusBecomeOver();
-				const data = JSON.stringify([GameEv.RETURN_TO_LOBBY]);
-				this.sockets.forEach((s) => { if (s !== socket && s.readyState === s.OPEN) { s.send(data); }});
-				this._terminate();
-			} else {
-				const data = JSON.stringify([GameEv.RETURN_TO_LOBBY, SOCKET_ID(socket)]);
-				this.sockets.forEach((s) => { if (s !== socket && s.readyState === s.OPEN) s.send(data); });
-			}
-			break;
-		default: break;
-	}
-}
-
 /**
- * Handles game-related events and attaches listeners to each client
- * socket.
+ * Handles game-related events from the clients in a game.
  * @final
  */
 export class ServerGame<S extends Coord.System = Coord.System> extends GameManager<S> {
 
 	readonly #deleteExternalRefs: () => void;
-	readonly #wsMessageCb: (ev: WebSocket.MessageEvent) => void;
+	/** An event the server is waiting for every client to send, and what to do then. */
+	#barrier: Readonly<{ evName: GameEv, waiting: Set<WebSocket>, then: () => void }> | undefined;
 
 	protected readonly sockets: Set<WebSocket>;
 	protected readonly groupHostSocket: WebSocket;
 	/** The players each socket operates. Kept here, not in the game descriptor, which clients receive. */
 	readonly #playerIdsOf: WeakMap<WebSocket, readonly Player.Id[]>;
+
+	/** The game each socket plays in. Independent of groups: a game outlives its group. */
+	static readonly #socketGame = new WeakMap<WebSocket, ServerGame<any>>();
+	/** @returns The game `ws` plays in, if any. */
+	public static socketGame(ws: WebSocket): ServerGame | undefined {
+		return ServerGame.#socketGame.get(ws);
+	}
 
 	public override get currentClientPlayer(): never {
 		throw new Error("never");
@@ -94,11 +78,11 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 		this.#deleteExternalRefs = args.deleteExternalRefs;
 		JsUtils.instNoEnum (this as ServerGame<S>, "clientPlayers");
 		JsUtils.propNoWrite(this as ServerGame<S>, "sockets", "groupHostSocket");
-		this.#wsMessageCb = gameOnSocketMessage.bind(this as ServerGame<any>);
+		this.#barrier = undefined;
 		Object.seal(this); //🧊
 
 		this.sockets.forEach((s) => {
-			s.addEventListener("message", this.#wsMessageCb);
+			ServerGame.#socketGame.set(s, this);
 			s.addEventListener("close", () => {
 				if (this.sockets.size === 1) {
 					this._terminate();
@@ -108,21 +92,47 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 		this.#greetGameSockets(desc);
 	}
 
+	/** Handles a message from one of this game's clients. */
+	public onMessage(ws: WebSocket, evName: string, args: readonly unknown[]): void {
+		switch (evName) {
+			case GameEv.IN_GAME: this.requestStateChange(args[0] as StateChange.Req, ws); break;
+			case GameEv.PAUSE:   this.statusBecomePaused(); break;
+			case GameEv.UNPAUSE: this.statusBecomePlaying(); break;
+			case GameEv.RETURN_TO_LOBBY:
+				if (ws === this.groupHostSocket) {
+					this.statusBecomeOver();
+					const data = JSON.stringify([GameEv.RETURN_TO_LOBBY]);
+					this.sockets.forEach((s) => { if (s !== ws && s.readyState === s.OPEN) { s.send(data); }});
+					this._terminate();
+				} else {
+					const data = JSON.stringify([GameEv.RETURN_TO_LOBBY, SOCKET_ID(ws)]);
+					this.sockets.forEach((s) => { if (s !== ws && s.readyState === s.OPEN) s.send(data); });
+				}
+				break;
+			default: break;
+		}
+		const barrier = this.#barrier;
+		if (barrier?.evName === evName && barrier.waiting.delete(ws) && barrier.waiting.size === 0) {
+			this.#barrier = undefined;
+			try { barrier.then(); } catch (err) {
+				// Not the fault of whichever client happened to answer last.
+				console.error(`error after every client sent \`${evName}\`:`, err);
+			}
+		}
+	}
+
+	/** Waits for every client in this game to send `evName`, then calls `then`. */
+	#awaitFromAll(evName: GameEv, then: () => void): void {
+		// TODO.impl timeouts to handle edge-cases of users leaving.
+		this.#barrier = Object.freeze({ evName, waiting: new Set(this.sockets), then });
+	}
+
 	/** Helper for the constructor */
 	#greetGameSockets(gameDesc: Game.CtorArgs<S>): void {
 		// Pass on Game constructor arguments to each client:
-		Promise.all(Array.from(this.sockets, (s) =>
-			new Promise<void>((resolve) => {
-				// TODO.impl timeouts to handle edge-cases of users leaving. Also in reset().
-				s.addEventListener("message", (ev) => {
-					if (JSON.parse(String(ev.data))[0] === GameEv.RESET) {
-						resolve();
-					}
-				}, { once: true });
-			})
-		).freeze()).then(() =>
-			this.reset() //👂 "reset time!"
-		);
+		this.#awaitFromAll(GameEv.RESET, () => {
+			void this.reset(); //👂 "reset time!"
+		});
 		this.sockets.forEach((s) => {
 			const data = JSON.stringify([GroupEv.CREATE_GAME, gameDesc, this.#playerIdsOf.get(s)!]);
 			if (s.readyState === s.OPEN) { s.send(data); } //📢 "get ready for reset"
@@ -131,15 +141,8 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 
 	public override async reset(): Promise<Game.ResetSer> {
 		// Be ready for clients to indicate readiness to unpause.
-		Promise.all(Array.from(this.sockets, (s) =>
-			new Promise<void>((resolve) => {
-				s.addEventListener("message", (ev) => {
-					if (JSON.parse(String(ev.data))[0] === GameEv.UNPAUSE) { // <- clients send this upon receiving resetSer
-						resolve();
-					}
-				}, { once: true });
-			})
-		).freeze()).then(() => {
+		// (Clients send this upon receiving resetSer.)
+		this.#awaitFromAll(GameEv.UNPAUSE, () => {
 			this.statusBecomePlaying(); //👂 "play time!"
 		});
 
@@ -188,8 +191,9 @@ export class ServerGame<S extends Coord.System = Coord.System> extends GameManag
 	}
 
 	protected _terminate(): void {
+		this.#barrier = undefined;
 		this.sockets.forEach((s) => {
-			s.removeEventListener("message", this.#wsMessageCb);
+			if (ServerGame.#socketGame.get(s) === this) ServerGame.#socketGame.delete(s);
 		});
 		this.#deleteExternalRefs();
 	}

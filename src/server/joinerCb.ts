@@ -20,14 +20,13 @@ function wssBroadcast(evName: string, _data: any): void {
 	const data = JSON.stringify([evName, _data]);
 	wss.clients.forEach((s) => { if (s.readyState === s.OPEN) { s.send(data); }});
 }
-/** */
-export function wsMessageCb(ev: WebSocket.MessageEvent): void {
-	const [evName, ...args] = JSON.parse(ev.data as string) as [string, ...any[]];
+/** Handles a message from a client choosing a group. */
+export function joinerOnMessage(ws: WebSocket, evName: string, args: readonly unknown[]): void {
 	switch (evName) {
 	/** */
 	case JoinerEv.Create.NAME: {
 		function _res(val: JoinerEv.Create.Res): void {
-			ev.target.send(JSON.stringify([JoinerEv.Create.NAME, val]));
+			ws.send(JSON.stringify([JoinerEv.Create.NAME, val]));
 		}
 		const desc = args[0] as JoinerEv.Create.Req;
 		if (!_isReqValid(desc) || groups.has(desc.groupName)) {
@@ -49,7 +48,7 @@ export function wsMessageCb(ev: WebSocket.MessageEvent): void {
 	/** */
 	case JoinerEv.TryJoin.NAME: {
 		function _res(val: JoinerEv.TryJoin.Res): void {
-			ev.target.send(JSON.stringify([JoinerEv.TryJoin.NAME, val]));
+			ws.send(JSON.stringify([JoinerEv.TryJoin.NAME, val]));
 		}
 		const req = args[0] as JoinerEv.TryJoin.Req;
 		const group = groups.get(req.groupName);
@@ -61,16 +60,10 @@ export function wsMessageCb(ev: WebSocket.MessageEvent): void {
 		}
 		const userInfo = req.userInfo;
 		if (userInfo === undefined || userInfo.teamId !== 0) {
-			throw new Error(`a socket attempted to connect to group`
-			+` \`${group.name}\` without providing userInfo.`);
+			_res(false); return; //⚡
 		}
-		// NOTE: I could make a WeakMap from sockets to their groups,
-		// but that would be another global state to manage. Checking
-		// every group is kind of stupid, but it's simple and it works.
-		for (const group of groups.values()) {
-			if (group.kickSocket(ev.target)) break;
-		}
-		group.admitSocket(ev.target, userInfo);
+		Group.socketGroup(ws)?.kickSocket(ws);
+		group.admitSocket(ws, userInfo);
 		_res(true); break;
 	}
 	/** */

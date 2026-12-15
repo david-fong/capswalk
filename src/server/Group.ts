@@ -31,8 +31,14 @@ export class Group extends _Group {
 
 	readonly #initialTtlTimeout: NodeJS.Timeout;
 	readonly #deleteExternalRefs: () => void;
-	readonly #wsMessageCb: (ev: WebSocket.MessageEvent) => void;
 	readonly #wsLeaveCb: (ev: WebSocket.CloseEvent) => void;
+
+	/** The group each socket is in. */
+	static readonly #socketGroup = new WeakMap<WebSocket, Group>();
+	/** @returns The group `ws` is in, if any. */
+	public static socketGroup(ws: WebSocket): Group | undefined {
+		return Group.#socketGroup.get(ws);
+	}
 
 	/** */
 	public constructor(args: Readonly<{
@@ -55,14 +61,6 @@ export class Group extends _Group {
 			}
 		}, (Group.DEFAULT_TTL * 1000)).unref();
 
-		this.#wsMessageCb = (ev: WebSocket.MessageEvent): void => {
-			const [evName, ...args] = JSON.parse(ev.data as string) as [string, ...any[]];
-			switch (evName) {
-				case GroupEv.UserInfo.NAME: this.#wsOnUserInfoChange(ev.target, args[0]); break;
-				case GroupEv.CREATE_GAME: if (ev.target === this.groupHostSocket) this.#wsOnHostCreateGame(args[0]); break;
-				default: break;
-			}
-		};
 		this.#wsLeaveCb = (ev: WebSocket.CloseEvent): void => {
 			if (ev.target === this.groupHostSocket || this.sockets.size === 1) {
 				// If the host disconnects, end the session.
@@ -70,6 +68,7 @@ export class Group extends _Group {
 				return;
 			}
 			this.sockets.delete(ev.target);
+			Group.#socketGroup.delete(ev.target);
 			const data = JSON.stringify([GroupEv.UserInfo.NAME, {
 				[SOCKET_ID(ev.target)]: null,
 			} satisfies GroupEv.UserInfo.Res]);
@@ -114,18 +113,27 @@ export class Group extends _Group {
 			});
 		}
 		ws.addEventListener("close", this.#wsLeaveCb);
-		ws.addEventListener("message", this.#wsMessageCb);
 		this.sockets.set(ws, userInfo);
+		Group.#socketGroup.set(ws, this);
 	}
 
 	/** Kick someone from this group. */
 	public kickSocket(ws: WebSocket): boolean {
 		if (this.sockets.delete(ws)) {
 			ws.removeEventListener("close", this.#wsLeaveCb);
-			ws.removeEventListener("message", this.#wsMessageCb);
+			Group.#socketGroup.delete(ws);
 			return true;
 		}
 		return false;
+	}
+
+	/** Handles a message from one of this group's members. */
+	public onMessage(ws: WebSocket, evName: string, args: readonly unknown[]): void {
+		switch (evName) {
+			case GroupEv.UserInfo.NAME: this.#wsOnUserInfoChange(ws, args[0] as GroupEv.UserInfo.Req); break;
+			case GroupEv.CREATE_GAME: if (ws === this.groupHostSocket) this.#wsOnHostCreateGame(args[0] as Game.CtorArgs.UnFin); break;
+			default: break;
+		}
 	}
 
 	/** */
@@ -192,16 +200,15 @@ export class Group extends _Group {
 	}
 
 	/**
-	 * - Deletes its own reference to its game (if it exists).
-	 * - Disconnects each client.
-	 * - Removes all listeners from this namespace.
-	 * - Deletes the enclosed Socket.IO namespace from the Server.
+	 * - Removes its listeners from its members' sockets, and forgets their group.
+	 * - Deletes its own reference to its game (if it exists). The game itself carries on.
 	 * - Deletes the only external reference so this can be garbage collected.
+	 * - Tells every client the group no longer exists.
 	 */
 	protected terminate(): void {
 		for (const ws of this.sockets.keys()) {
 			ws.removeEventListener("close", this.#wsLeaveCb);
-			ws.removeEventListener("message", this.#wsMessageCb);
+			Group.#socketGroup.delete(ws);
 		}
 		if (this.#currentGame !== undefined) {
 			// TODO.design need to terminate game?

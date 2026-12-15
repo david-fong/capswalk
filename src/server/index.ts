@@ -36,7 +36,9 @@ const server = http.createServer({}, app.callback());
 export const wss = new WebSocketServer({
 	server: server,
 });
-import { groups, wsMessageCb } from "./joinerCb";
+import { groups, joinerOnMessage } from "./joinerCb";
+import { Group } from "./Group";
+import { ServerGame } from "./ServerGame";
 wss.on("connection", function onWsConnect(ws, req): void {
 	//req.socket.remoteAddress // <- how to get the client's IP address.
 	// Upon connection, immediately send a list of existing groups:
@@ -56,7 +58,36 @@ wss.on("connection", function onWsConnect(ws, req): void {
 	SET_SOCKET_ID(ws, `${Date.now().toString()}_${(Math.random() * 100) % 100}`);
 	console.info(`socket connect (server): ${SOCKET_ID(ws)}`);
 	ws.send(data);
-	ws.addEventListener("message", wsMessageCb);
+
+	// Without this, a protocol error (e.g. invalid UTF-8) would be an
+	// unhandled "error" event, which ends the process. ws closes the socket.
+	ws.on("error", (err) => {
+		console.info(`socket error: ${SOCKET_ID(ws)}: ${err.message}`);
+	});
+	// Each message is parsed once here and routed by its event name. A bad
+	// message closes only its sender's socket, instead of ending the process.
+	ws.on("message", (data, isBinary) => {
+		// Once closing, ignore messages the client had already sent.
+		if (ws.readyState !== ws.OPEN) return; //⚡
+		// Close codes: https://www.rfc-editor.org/rfc/rfc6455#section-7.4.1
+		if (isBinary) { ws.close(1003); return; } // unsupported data
+		let msg: unknown;
+		try { msg = JSON.parse(String(data)); } catch { msg = undefined; }
+		if (!Array.isArray(msg) || typeof msg[0] !== "string") { ws.close(1008); return; } // policy violation
+		const [evName, ...args] = msg as [string, ...unknown[]];
+		try {
+			if (evName.startsWith("joiner/")) {
+				joinerOnMessage(ws, evName, args);
+			} else if (evName.startsWith("game/")) {
+				ServerGame.socketGame(ws)?.onMessage(ws, evName, args);
+			} else {
+				Group.socketGroup(ws)?.onMessage(ws, evName, args);
+			}
+		} catch (err) {
+			console.error(`error handling \`${evName}\` from ${SOCKET_ID(ws)}:`, err);
+			ws.close(1011); // internal error
+		}
+	});
 });
 
 
